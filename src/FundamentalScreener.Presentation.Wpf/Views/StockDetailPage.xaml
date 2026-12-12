@@ -38,7 +38,10 @@
                 </ui:Card>
 
                 <!-- 6-Dimension Score Breakdown -->
-                <ui:TextBlock Text="Fundamental Score Breakdown" FontTypography="Subtitle" Margin="0,0,0,8" />
+                <ui:TextBlock Text="Fundamental Score Breakdown"
+                              FontTypography="Subtitle"
+                              Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                              Margin="0,0,0,8" />
                 <UniformGrid Columns="3" Margin="0,0,0,16">
                     <ui:Card Margin="0,0,8,8" Padding="14">
                         <StackPanel>
@@ -79,7 +82,10 @@
                 </UniformGrid>
 
                 <!-- Key Ratios -->
-                <ui:TextBlock Text="Key Financial Metrics" FontTypography="Subtitle" Margin="0,0,0,8" />
+                <ui:TextBlock Text="Key Financial Metrics"
+                              FontTypography="Subtitle"
+                              Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                              Margin="0,0,0,8" />
                 <ui:Card Margin="0,0,0,16" Padding="16">
                     <UniformGrid Columns="4">
                         <StackPanel Margin="0,0,0,10">

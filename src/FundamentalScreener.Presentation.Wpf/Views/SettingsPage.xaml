@@ -5,7 +5,10 @@
       Title="Settings">
     <ScrollViewer Padding="20,16,20,24">
         <StackPanel MaxWidth="560" HorizontalAlignment="Left">
-            <ui:TextBlock Text="Settings" FontTypography="Title" Margin="0,0,0,16" />
+            <ui:TextBlock Text="Settings"
+                          FontTypography="Title"
+                          Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                          Margin="0,0,0,16" />
 
             <ui:Card Padding="20">
                 <StackPanel>
