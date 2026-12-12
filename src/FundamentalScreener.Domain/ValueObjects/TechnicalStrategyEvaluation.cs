@@ -12,6 +12,8 @@ public sealed record TechnicalStrategyEvaluation(
     string Name,
     TradingHorizon Horizon,
     SignalStatus Status,
+    TradeAction Action,
+    string ActionReason,
     IReadOnlyList<StrategyRuleCheck> Rules,
     decimal? SuggestedStopLoss,
     decimal? Target2R,
@@ -21,4 +23,5 @@ public sealed record TechnicalStrategyEvaluation(
 {
     public int PassedCount => Rules.Count(r => r.Passed);
     public int TotalCount => Rules.Count;
+    public string ActionDisplay => Action.ToDisplayString();
 }

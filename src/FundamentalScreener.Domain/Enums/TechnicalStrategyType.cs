@@ -7,8 +7,11 @@ public enum TechnicalStrategyType
 {
     SwingEmaPullback,
     SwingVolatilitySqueeze,
+    SwingFibonacciGoldenZone,
+    SwingRsiOversoldBounce,
     ShortTermStage2Trend,
     ShortTermSma50MacdBounce,
+    ShortTermGoldenCrossMomentum,
     LongTermQualityStage2,
     LongTermSma200Reclaim
 }

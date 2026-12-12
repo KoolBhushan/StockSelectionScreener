@@ -348,6 +348,31 @@ public sealed partial class ScreenerInClient(
             sector = string.Join(" · ", parts);
         }
 
+        var topRatios = ParseTopRatios(doc);
+        var salesGrowth5Y = ExtractCompoundedGrowth5Y(doc, "Compounded Sales Growth");
+        var profitGrowth5Y = ExtractCompoundedGrowth5Y(doc, "Compounded Profit Growth");
+
+        var metrics = new FundamentalMetrics
+        {
+            MarketCapCr = GetRatio(topRatios, "Market Cap"),
+            CurrentPrice = GetRatio(topRatios, "Current Price"),
+            PriceToEarnings = GetRatio(topRatios, "Stock P/E", "P/E"),
+            PriceToBook = ComputePriceToBook(GetRatio(topRatios, "Current Price"), GetRatio(topRatios, "Book Value")),
+            DividendYieldPct = GetRatio(topRatios, "Dividend Yield"),
+            ReturnOnCapitalEmployedPct = GetRatio(topRatios, "ROCE"),
+            ReturnOnEquityPct = GetRatio(topRatios, "ROE"),
+            DebtToEquity = GetRatio(topRatios, "Debt to equity"),
+            DebtCr = GetRatio(topRatios, "Debt"),
+            CurrentRatio = GetRatio(topRatios, "Current ratio"),
+            InterestCoverage = GetRatio(topRatios, "Interest Coverage"),
+            SalesGrowth5YrPct = salesGrowth5Y,
+            ProfitGrowth5YrPct = profitGrowth5Y,
+            CfoToPat5Yr = cfoToPat5Yr,
+            PromoterHoldingPct = promoterPct,
+            PledgedPct = pledgedPct ?? GetRatio(topRatios, "Pledged percentage"),
+            LatestQuarterPatCr = latestQuarterPatCr
+        };
+
         return new CompanyEnrichmentData(
             cfoToPat5Yr,
             promoterPct,
@@ -356,7 +381,72 @@ public sealed partial class ScreenerInClient(
             pros.AsReadOnly(),
             cons.AsReadOnly(),
             about,
-            sector);
+            sector,
+            metrics);
+    }
+
+    private static Dictionary<string, decimal?> ParseTopRatios(HtmlDocument doc)
+    {
+        var map = new Dictionary<string, decimal?>(StringComparer.OrdinalIgnoreCase);
+        var items = doc.DocumentNode.SelectNodes("//ul[@id='top-ratios']/li");
+        if (items is null)
+            return map;
+
+        foreach (var li in items)
+        {
+            var nameNode = li.SelectSingleNode(".//span[contains(@class,'name')]");
+            var valNode = li.SelectSingleNode(".//span[contains(@class,'value')]//span[contains(@class,'number')]")
+                          ?? li.SelectSingleNode(".//span[contains(@class,'number')]");
+
+            if (nameNode is null || valNode is null)
+                continue;
+
+            var key = HtmlEntity.DeEntitize(nameNode.InnerText).Trim();
+            var val = ParseDecimal(HtmlEntity.DeEntitize(valNode.InnerText));
+            if (!string.IsNullOrWhiteSpace(key))
+                map[key] = val;
+        }
+
+        return map;
+    }
+
+    private static decimal? GetRatio(Dictionary<string, decimal?> map, params string[] keys)
+    {
+        foreach (var k in keys)
+        {
+            if (map.TryGetValue(k, out var val) && val.HasValue)
+                return val;
+        }
+        return null;
+    }
+
+    private static decimal? ComputePriceToBook(decimal? cmp, decimal? bookValue) =>
+        cmp.HasValue && bookValue is > 0m ? Math.Round(cmp.Value / bookValue.Value, 2) : null;
+
+    private static decimal? ExtractCompoundedGrowth5Y(HtmlDocument doc, string tableTitle)
+    {
+        var tables = doc.DocumentNode.SelectNodes("//table[contains(@class,'ranges-table')]");
+        if (tables is null)
+            return null;
+
+        foreach (var table in tables)
+        {
+            var header = table.SelectSingleNode(".//th");
+            if (header is null || !HtmlEntity.DeEntitize(header.InnerText).Contains(tableTitle, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            foreach (var tr in table.SelectNodes(".//tr") ?? Enumerable.Empty<HtmlNode>())
+            {
+                var tds = tr.SelectNodes("td");
+                if (tds is { Count: >= 2 } &&
+                    HtmlEntity.DeEntitize(tds[0].InnerText).Contains("5 Years", StringComparison.OrdinalIgnoreCase))
+                {
+                    return ParseDecimal(HtmlEntity.DeEntitize(tds[1].InnerText));
+                }
+            }
+        }
+
+        return null;
     }
 
     private static List<decimal> ExtractRowSeries(

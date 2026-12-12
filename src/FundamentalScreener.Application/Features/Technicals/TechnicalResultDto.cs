@@ -22,12 +22,16 @@ public sealed record TechnicalResultDto(
     {
         get
         {
-            var passing = Evaluations.Where(e => e.Status == SignalStatus.Pass).Select(e => e.Name).ToList();
-            if (passing.Count > 0)
-                return $"PASS ({passing.Count}): {passing[0]}";
+            var buys = Evaluations.Where(e => e.Action == TradeAction.Buy).Select(e => e.Name).ToList();
+            if (buys.Count > 0)
+                return $"BUY ({buys.Count}): {buys[0]}";
 
-            var near = Evaluations.Where(e => e.Status == SignalStatus.Near).Select(e => e.Name).ToList();
-            return near.Count > 0 ? $"NEAR: {near[0]}" : "No Active Signal";
+            var watches = Evaluations.Where(e => e.Action == TradeAction.Watch).Select(e => e.Name).ToList();
+            if (watches.Count > 0)
+                return $"WATCH ({watches.Count}): {watches[0]}";
+
+            var sells = Evaluations.Where(e => e.Action == TradeAction.Sell).ToList();
+            return sells.Count > 0 ? "SELL / AVOID (Weak Trend)" : "HOLD / WAIT";
         }
     }
 

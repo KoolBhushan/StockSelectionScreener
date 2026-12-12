@@ -189,9 +189,25 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <ui:TextBlock Grid.Column="0" Text="{Binding ActiveEvaluation.Name, TargetNullValue='Select a stock'}" FontTypography="BodyStrong" />
-                                    <ui:TextBlock Grid.Column="1" Text="{Binding ActiveEvaluation.Status, TargetNullValue=''}" FontTypography="BodyStrong" />
+                                    <ui:TextBlock Grid.Column="0"
+                                                  Text="{Binding ActiveEvaluation.Name, TargetNullValue='Select a stock'}"
+                                                  FontTypography="BodyStrong"
+                                                  VerticalAlignment="Center" />
+                                    <Border Grid.Column="1"
+                                            Background="{Binding ActiveActionBackground}"
+                                            CornerRadius="4"
+                                            Padding="10,4">
+                                        <TextBlock Text="{Binding ActiveEvaluation.ActionDisplay, TargetNullValue='-'}"
+                                                   Foreground="White"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="12" />
+                                    </Border>
                                 </Grid>
+
+                                <ui:TextBlock Text="{Binding ActiveEvaluation.ActionReason}"
+                                              Appearance="Secondary"
+                                              TextWrapping="Wrap"
+                                              Margin="0,0,0,8" />
 
                                 <ItemsControl ItemsSource="{Binding ActiveEvaluation.Rules}" Margin="0,0,0,8">
                                     <ItemsControl.ItemTemplate>

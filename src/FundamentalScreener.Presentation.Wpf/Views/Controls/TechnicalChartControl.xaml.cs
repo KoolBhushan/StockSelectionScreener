@@ -128,6 +128,15 @@ public partial class TechnicalChartControl : UserControl
             PlotNullableSeries(PricePlot.Plot, dates, ind.BollingerLowerSeries, startIdx, "#64748B", 1.1f, "BB Lower");
         }
 
+        var showFib = ShowFibBox.IsChecked == true ||
+                      ActiveEvaluation?.StrategyType == Domain.Enums.TechnicalStrategyType.SwingFibonacciGoldenZone;
+        if (showFib && ind.Fib382.HasValue && ind.Fib500.HasValue && ind.Fib618.HasValue)
+        {
+            AddFibLine(PricePlot.Plot, (double)ind.Fib382.Value, "#38BDF8", $"Fib 38.2% ₹{ind.Fib382.Value:N0}");
+            AddFibLine(PricePlot.Plot, (double)ind.Fib500.Value, "#F59E0B", $"Fib 50.0% ₹{ind.Fib500.Value:N0}");
+            AddFibLine(PricePlot.Plot, (double)ind.Fib618.Value, "#EC4899", $"Fib 61.8% ₹{ind.Fib618.Value:N0}");
+        }
+
         if (ShowLevelsBox.IsChecked == true && ActiveEvaluation is { } eval)
         {
             if (eval.SuggestedStopLoss.HasValue)
@@ -240,6 +249,15 @@ public partial class TechnicalChartControl : UserControl
         line.Color = Color.FromHex(hexColor);
         line.LinePattern = LinePattern.Dashed;
         line.LineWidth = 1.0f;
+    }
+
+    private static void AddFibLine(Plot plot, double y, string hexColor, string legend)
+    {
+        var line = plot.Add.HorizontalLine(y);
+        line.Color = Color.FromHex(hexColor);
+        line.LinePattern = LinePattern.DenselyDashed;
+        line.LineWidth = 1.2f;
+        line.LegendText = legend;
     }
 
     private static void ApplyDarkTheme(Plot plot)

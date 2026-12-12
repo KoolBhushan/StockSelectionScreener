@@ -38,10 +38,11 @@ public sealed class TechnicalStrategyEvaluatorTests
 
         var evals = _sut.EvaluateAll(ind, fundamentalScore: 80m);
 
-        Assert.Equal(6, evals.Count);
+        Assert.Equal(9, evals.Count);
 
         var pullback = evals.Single(e => e.StrategyType == TechnicalStrategyType.SwingEmaPullback);
         Assert.Equal(SignalStatus.Pass, pullback.Status);
+        Assert.Equal(TradeAction.Buy, pullback.Action);
         Assert.NotNull(pullback.SuggestedStopLoss);
         Assert.True(pullback.SuggestedStopLoss < ind.LatestPrice);
         Assert.True(pullback.Target2R > ind.LatestPrice);
@@ -49,9 +50,34 @@ public sealed class TechnicalStrategyEvaluatorTests
 
         var ltQuality = evals.Single(e => e.StrategyType == TechnicalStrategyType.LongTermQualityStage2);
         Assert.Equal(SignalStatus.Pass, ltQuality.Status);
+        Assert.Equal(TradeAction.Buy, ltQuality.Action);
 
         var stage2 = evals.Single(e => e.StrategyType == TechnicalStrategyType.ShortTermStage2Trend);
         Assert.Equal(SignalStatus.Pass, stage2.Status);
+    }
+
+    [Fact]
+    public void EvaluateAll_FibonacciGoldenZone_ReturnsBuyWhenInRetracementZone()
+    {
+        var ind = new TechnicalIndicators
+        {
+            LatestPrice = 950m,
+            Sma200 = 850m,
+            Rsi14 = 48m,
+            Atr14 = 18m,
+            Fib382 = 970m,
+            Fib500 = 950m,
+            Fib618 = 930m,
+            IsBullishImpulse120 = true,
+            IsLatestCandleBullish = true,
+            Stage = MarketStage.Stage2Uptrend
+        };
+
+        var evals = _sut.EvaluateAll(ind);
+        var fib = evals.Single(e => e.StrategyType == TechnicalStrategyType.SwingFibonacciGoldenZone);
+
+        Assert.Equal(SignalStatus.Pass, fib.Status);
+        Assert.Equal(TradeAction.Buy, fib.Action);
     }
 
     [Fact]

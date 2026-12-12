@@ -112,6 +112,49 @@ public sealed class TechnicalIndicatorService
             }
         }
 
+        // Was RSI(14) <= 38 in the last 5 trading days?
+        var wasRsiOversold = false;
+        for (var i = Math.Max(0, n - 5); i <= last; i++)
+        {
+            if (rsi14[i] is <= 38m)
+            {
+                wasRsiOversold = true;
+                break;
+            }
+        }
+
+        // 120-day Fibonacci retracement (Swing Low -> Swing High)
+        var slice120Start = Math.Max(0, n - 120);
+        decimal? swingHigh120 = null;
+        decimal? swingLow120 = null;
+        decimal? fib382 = null;
+        decimal? fib500 = null;
+        decimal? fib618 = null;
+        var isBullishImpulse = false;
+
+        if (n - slice120Start >= 20)
+        {
+            var highIdx = slice120Start;
+            var lowIdx = slice120Start;
+            for (var i = slice120Start + 1; i < n; i++)
+            {
+                if (ordered[i].High > ordered[highIdx].High) highIdx = i;
+                if (ordered[i].Low < ordered[lowIdx].Low) lowIdx = i;
+            }
+
+            swingHigh120 = Round2(ordered[highIdx].High);
+            swingLow120 = Round2(ordered[lowIdx].Low);
+            isBullishImpulse = lowIdx < highIdx && swingHigh120 > swingLow120;
+
+            var range120 = swingHigh120.Value - swingLow120.Value;
+            if (range120 > 0m)
+            {
+                fib382 = Round2(swingHigh120.Value - (0.382m * range120));
+                fib500 = Round2(swingHigh120.Value - (0.500m * range120));
+                fib618 = Round2(swingHigh120.Value - (0.618m * range120));
+            }
+        }
+
         var stage = DetermineStage(price, latestSma50, latestSma200, sma200SlopePct);
 
         return new TechnicalIndicators
@@ -143,6 +186,13 @@ public sealed class TechnicalIndicatorService
             IsLatestCandleBullish = isBullishCandle,
             WasBelowSma200InLast60Days = wasBelow200,
             MacdTurnedPositiveRecently = macdTurnedPos,
+            WasRsiOversoldInLast5Days = wasRsiOversold,
+            SwingHigh120 = swingHigh120,
+            SwingLow120 = swingLow120,
+            Fib382 = fib382,
+            Fib500 = fib500,
+            Fib618 = fib618,
+            IsBullishImpulse120 = isBullishImpulse,
             Ema20Series = ema20,
             Sma50Series = sma50,
             Sma200Series = sma200,

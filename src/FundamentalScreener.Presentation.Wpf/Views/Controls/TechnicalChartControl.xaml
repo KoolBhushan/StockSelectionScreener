@@ -26,6 +26,7 @@
                     <CheckBox x:Name="ShowSma50Box" Content="50 SMA" IsChecked="True" Checked="OverlayChanged" Unchecked="OverlayChanged" Margin="0,0,8,0" />
                     <CheckBox x:Name="ShowSma200Box" Content="200 SMA" IsChecked="True" Checked="OverlayChanged" Unchecked="OverlayChanged" Margin="0,0,8,0" />
                     <CheckBox x:Name="ShowBbBox" Content="Bollinger" IsChecked="False" Checked="OverlayChanged" Unchecked="OverlayChanged" Margin="0,0,8,0" />
+                    <CheckBox x:Name="ShowFibBox" Content="Fibonacci" IsChecked="False" Checked="OverlayChanged" Unchecked="OverlayChanged" Margin="0,0,8,0" />
                     <CheckBox x:Name="ShowLevelsBox" Content="Stop / Targets" IsChecked="True" Checked="OverlayChanged" Unchecked="OverlayChanged" />
                 </StackPanel>
 

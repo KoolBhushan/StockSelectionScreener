@@ -34,7 +34,7 @@ public sealed class RunTechnicalScanHandlerTests
 
         Assert.True(first.IsSuccess);
         Assert.False(first.Value![0].FromCache);
-        Assert.Equal(6, first.Value[0].Evaluations.Count);
+        Assert.Equal(9, first.Value[0].Evaluations.Count);
 
         Assert.True(second.IsSuccess);
         Assert.True(second.Value![0].FromCache);

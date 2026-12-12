@@ -25,6 +25,7 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     private readonly RunTechnicalScanHandler _runTechnicalScanHandler;
     private readonly GetAcronymDefinitionsHandler _getAcronymDefinitionsHandler;
     private readonly StockDetailViewModel _detailViewModel;
+    private readonly ScreenerViewModel _screenerViewModel;
     private readonly ILogger<TechnicalAnalysisViewModel> _logger;
 
     private IReadOnlyList<WatchlistItem> _watchlistItems = [];
@@ -34,8 +35,11 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     [
         new(TechnicalStrategyType.SwingEmaPullback, "Swing: 20-EMA Pullback", TradingHorizon.Swing),
         new(TechnicalStrategyType.SwingVolatilitySqueeze, "Swing: Volatility Squeeze Breakout", TradingHorizon.Swing),
+        new(TechnicalStrategyType.SwingFibonacciGoldenZone, "Swing: Fibonacci Golden Zone (38.2%-61.8%)", TradingHorizon.Swing),
+        new(TechnicalStrategyType.SwingRsiOversoldBounce, "Swing: RSI Oversold Mean-Reversion", TradingHorizon.Swing),
         new(TechnicalStrategyType.ShortTermStage2Trend, "Short-Term: Stage 2 Trend Template", TradingHorizon.ShortTerm),
         new(TechnicalStrategyType.ShortTermSma50MacdBounce, "Short-Term: 50-SMA Bounce + MACD", TradingHorizon.ShortTerm),
+        new(TechnicalStrategyType.ShortTermGoldenCrossMomentum, "Short-Term: Golden Cross & Momentum", TradingHorizon.ShortTerm),
         new(TechnicalStrategyType.LongTermQualityStage2, "Long-Term: Quality + Stage 2 Hybrid", TradingHorizon.LongTerm),
         new(TechnicalStrategyType.LongTermSma200Reclaim, "Long-Term: 200-SMA Reclaim", TradingHorizon.LongTerm)
     ];
@@ -77,6 +81,9 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     private string capitalAllocDisplay = "₹0 (0.0%)";
 
     [ObservableProperty]
+    private string activeActionBackground = "#475569";
+
+    [ObservableProperty]
     private bool isBusy;
 
     [ObservableProperty]
@@ -106,6 +113,7 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
         RunTechnicalScanHandler runTechnicalScanHandler,
         GetAcronymDefinitionsHandler getAcronymDefinitionsHandler,
         StockDetailViewModel detailViewModel,
+        ScreenerViewModel screenerViewModel,
         ILogger<TechnicalAnalysisViewModel> logger)
     {
         _getWatchlistHandler = getWatchlistHandler;
@@ -113,6 +121,7 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
         _runTechnicalScanHandler = runTechnicalScanHandler;
         _getAcronymDefinitionsHandler = getAcronymDefinitionsHandler;
         _detailViewModel = detailViewModel;
+        _screenerViewModel = screenerViewModel;
         _logger = logger;
 
         selectedStrategy = StrategyOptions[0];
@@ -123,12 +132,23 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
         if (SelectedStock is null)
             return false;
 
-        // Preserve existing Screener details if already loaded for the same symbol.
-        if (_detailViewModel.SelectedStock is { } existing &&
+        // 1. Reuse already-loaded Screener result if available in memory.
+        var fromScreener = _screenerViewModel.FilteredResults.FirstOrDefault(
+            r => r.Symbol.Equals(SelectedStock.Symbol, StringComparison.OrdinalIgnoreCase));
+        if (fromScreener is not null)
+        {
+            _detailViewModel.SelectedStock = fromScreener;
+            return true;
+        }
+
+        // 2. Preserve existing StockDetailViewModel if already enriched for the same symbol.
+        if (_detailViewModel.SelectedStock is { IsEnriched: true } existing &&
             existing.Symbol.Equals(SelectedStock.Symbol, StringComparison.OrdinalIgnoreCase))
         {
             return true;
         }
+
+        // 3. Otherwise set stub; StockDetailPage.Loaded will fetch & score full metrics from Screener.in.
 
         _detailViewModel.SelectedStock = new StockResultDto(
             Rank: 0,
@@ -295,6 +315,13 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     private void RefreshActiveEvaluation()
     {
         ActiveEvaluation = SelectedStock?.GetEvaluation(SelectedStrategy.Type);
+        ActiveActionBackground = ActiveEvaluation?.Action switch
+        {
+            TradeAction.Buy => "#16A34A",
+            TradeAction.Watch => "#D97706",
+            TradeAction.Sell => "#DC2626",
+            _ => "#475569"
+        };
         TargetsDisplay = ActiveEvaluation is { Target2R: not null, Target3R: not null }
             ? $"₹{ActiveEvaluation.Target2R.Value:N0} / ₹{ActiveEvaluation.Target3R.Value:N0}"
             : "NA / NA";

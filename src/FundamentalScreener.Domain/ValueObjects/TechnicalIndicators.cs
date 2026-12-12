@@ -39,6 +39,15 @@ public sealed record TechnicalIndicators
     public bool IsLatestCandleBullish { get; init; }
     public bool WasBelowSma200InLast60Days { get; init; }
     public bool MacdTurnedPositiveRecently { get; init; }
+    public bool WasRsiOversoldInLast5Days { get; init; }
+
+    // 120-day Fibonacci Retracement levels
+    public decimal? SwingHigh120 { get; init; }
+    public decimal? SwingLow120 { get; init; }
+    public decimal? Fib382 { get; init; }
+    public decimal? Fib500 { get; init; }
+    public decimal? Fib618 { get; init; }
+    public bool IsBullishImpulse120 { get; init; }
 
     // Aligned series (same length as Bars) for chart overlays
     public IReadOnlyList<decimal?> Ema20Series { get; init; } = [];

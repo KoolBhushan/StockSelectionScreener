@@ -80,26 +80,34 @@ public partial class StockDetailViewModel(
         if (SelectedStock is null || IsLoadingOverview)
             return;
 
-        if (!string.IsNullOrWhiteSpace(AboutText))
+        if (!string.IsNullOrWhiteSpace(AboutText) && SelectedStock.IsEnriched && SelectedStock.GrowthScore > 0m)
             return;
 
         try
         {
             IsLoadingOverview = true;
             var result = await getCompanyOverviewHandler.HandleAsync(
-                new GetCompanyOverviewQuery(SelectedStock.Symbol),
+                new GetCompanyOverviewQuery(SelectedStock.Symbol, SelectedStock.Name),
                 cancellationToken);
 
             if (result.IsSuccess && result.Value is not null)
             {
-                AboutText = result.Value.About ?? "No company description available on Screener.in.";
-                SectorText = result.Value.Sector;
+                if (result.Value.ScoredDto is { } refreshed)
+                {
+                    SelectedStock = refreshed with
+                    {
+                        Rank = SelectedStock.Rank > 0 ? SelectedStock.Rank : refreshed.Rank
+                    };
+                }
 
-                if (ProsList.Count == 0 && result.Value.Pros.Count > 0)
-                    ProsList = result.Value.Pros;
+                AboutText = result.Value.Enrichment.About ?? "No company description available on Screener.in.";
+                SectorText = result.Value.Enrichment.Sector;
 
-                if (ConsList.Count == 0 && result.Value.Cons.Count > 0)
-                    ConsList = result.Value.Cons;
+                if (ProsList.Count == 0 && result.Value.Enrichment.Pros.Count > 0)
+                    ProsList = result.Value.Enrichment.Pros;
+
+                if (ConsList.Count == 0 && result.Value.Enrichment.Cons.Count > 0)
+                    ConsList = result.Value.Enrichment.Cons;
             }
         }
         catch (OperationCanceledException)
