@@ -319,7 +319,7 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
         {
             TradeAction.Buy => "#16A34A",
             TradeAction.Watch => "#D97706",
-            TradeAction.Sell => "#DC2626",
+            TradeAction.Sell => "#C94A56",
             _ => "#475569"
         };
         TargetsDisplay = ActiveEvaluation is { Target2R: not null, Target3R: not null }

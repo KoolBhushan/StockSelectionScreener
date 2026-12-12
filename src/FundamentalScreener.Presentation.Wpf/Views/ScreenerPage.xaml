@@ -244,6 +244,22 @@
                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
                          ScrollViewer.CanContentScroll="True"
                          MouseDoubleClick="ResultsGrid_OnMouseDoubleClick">
+                <ui:DataGrid.RowStyle>
+                    <Style TargetType="{x:Type DataGridRow}" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                        <Setter Property="Background" Value="{Binding CompositeScore, Converter={StaticResource ScoreToGradientBrush}}" />
+                        <Setter Property="Foreground" Value="#F8FAFC" />
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="#64748B" />
+                                <Setter Property="BorderThickness" Value="0,1,0,1" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="BorderBrush" Value="#38BDF8" />
+                                <Setter Property="BorderThickness" Value="2,1,1,1" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ui:DataGrid.RowStyle>
                 <ui:DataGrid.Columns>
                     <DataGridTextColumn Header="#" Binding="{Binding Rank}" Width="50" />
                     <DataGridTextColumn Header="Company" Binding="{Binding Name}" Width="175" />

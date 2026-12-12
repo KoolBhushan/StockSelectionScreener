@@ -33,6 +33,44 @@ public partial class StockDetailViewModel(
     [ObservableProperty]
     private bool isLoadingOverview;
 
+    // Grade badge colors
+    [ObservableProperty]
+    private string gradeBackground = "#334155";
+
+    [ObservableProperty]
+    private string gradeBorder = "#64748B";
+
+    // Individual score card colors (Background + Accent Border)
+    [ObservableProperty]
+    private string growthCardBg = "#1E222B";
+    [ObservableProperty]
+    private string growthCardAccent = "#38BDF8";
+
+    [ObservableProperty]
+    private string profitabilityCardBg = "#1E222B";
+    [ObservableProperty]
+    private string profitabilityCardAccent = "#38BDF8";
+
+    [ObservableProperty]
+    private string valuationCardBg = "#1E222B";
+    [ObservableProperty]
+    private string valuationCardAccent = "#38BDF8";
+
+    [ObservableProperty]
+    private string balanceSheetCardBg = "#1E222B";
+    [ObservableProperty]
+    private string balanceSheetCardAccent = "#38BDF8";
+
+    [ObservableProperty]
+    private string cashFlowCardBg = "#1E222B";
+    [ObservableProperty]
+    private string cashFlowCardAccent = "#38BDF8";
+
+    [ObservableProperty]
+    private string governanceCardBg = "#1E222B";
+    [ObservableProperty]
+    private string governanceCardAccent = "#38BDF8";
+
     public bool HasStock => SelectedStock is not null;
 
     partial void OnSelectedStockChanged(StockResultDto? value)
@@ -53,7 +91,37 @@ public partial class StockDetailViewModel(
         ProsList = value.Pros;
         ConsList = value.Cons;
         WatchlistMessage = null;
+        UpdateColorCoding(value);
     }
+
+    private void UpdateColorCoding(StockResultDto stock)
+    {
+        (GradeBackground, GradeBorder) = stock.Grade switch
+        {
+            "A+" => ("#15803D", "#4ADE80"),
+            "A" => ("#0F766E", "#2DD4BF"),
+            "B+" => ("#0369A1", "#38BDF8"),
+            "B" => ("#4338CA", "#818CF8"),
+            "C+" => ("#B45309", "#FBBF24"),
+            "C" => ("#C2410C", "#FB923C"),
+            _ => ("#B91C1C", "#F87171")
+        };
+
+        (GrowthCardBg, GrowthCardAccent) = ScoreColors(stock.GrowthScore);
+        (ProfitabilityCardBg, ProfitabilityCardAccent) = ScoreColors(stock.ProfitabilityScore);
+        (ValuationCardBg, ValuationCardAccent) = ScoreColors(stock.ValuationScore);
+        (BalanceSheetCardBg, BalanceSheetCardAccent) = ScoreColors(stock.BalanceSheetScore);
+        (CashFlowCardBg, CashFlowCardAccent) = ScoreColors(stock.CashFlowScore);
+        (GovernanceCardBg, GovernanceCardAccent) = ScoreColors(stock.GovernanceScore);
+    }
+
+    private static (string Background, string Accent) ScoreColors(decimal score) => score switch
+    {
+        >= 80m => ("#122D24", "#22C55E"),
+        >= 60m => ("#13263A", "#38BDF8"),
+        >= 45m => ("#2E2312", "#F59E0B"),
+        _ => ("#2F161B", "#EF4444")
+    };
 
     [RelayCommand]
     private async Task AddToWatchlistAsync(CancellationToken cancellationToken)

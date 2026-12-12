@@ -100,9 +100,9 @@
         <!-- Split Workspace: Left = Watchlist Grid, Right = Chart + Indicators + Strategy Plan -->
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="22*" MinWidth="220" />
                 <ColumnDefinition Width="12" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="78*" />
             </Grid.ColumnDefinitions>
 
             <!-- Left: Watchlist Results (Symbol & CMP only) -->
@@ -119,6 +119,22 @@
                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
                              ScrollViewer.CanContentScroll="True"
                              MouseDoubleClick="WatchlistGrid_OnMouseDoubleClick">
+                    <ui:DataGrid.RowStyle>
+                        <Style TargetType="{x:Type DataGridRow}" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                            <Setter Property="Background" Value="{Binding FundamentalScore, Converter={StaticResource ScoreToGradientBrush}}" />
+                            <Setter Property="Foreground" Value="#F8FAFC" />
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="BorderBrush" Value="#64748B" />
+                                    <Setter Property="BorderThickness" Value="0,1,0,1" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="BorderBrush" Value="#38BDF8" />
+                                    <Setter Property="BorderThickness" Value="2,1,1,1" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ui:DataGrid.RowStyle>
                     <ui:DataGrid.Columns>
                         <DataGridTextColumn Header="Symbol" Binding="{Binding Symbol}" Width="*" />
                         <DataGridTextColumn Header="CMP (₹)" Binding="{Binding Indicators.LatestPrice, StringFormat=N1, TargetNullValue=NA}" Width="85" />
@@ -131,42 +147,78 @@
                 <StackPanel>
                     <!-- Indicator KPI Strip -->
                     <UniformGrid Columns="6" Margin="0,0,0,10">
-                        <ui:Card Margin="0,0,6,0" Padding="10">
+                        <Border Margin="0,0,6,0" Padding="10" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#0F273B" Offset="0.0" />
+                                    <GradientStop Color="#141D2E" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <StackPanel>
-                                <ui:TextBlock Text="20 EMA" Appearance="Secondary" FontTypography="Caption" ToolTip="{Binding EmaTooltip}" />
-                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.Ema20, StringFormat=N1, TargetNullValue=NA}" FontTypography="BodyStrong" />
+                                <ui:TextBlock Text="20 EMA" Foreground="#94A3B8" FontTypography="Caption" ToolTip="{Binding EmaTooltip}" />
+                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.Ema20, StringFormat=N1, TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                             </StackPanel>
-                        </ui:Card>
-                        <ui:Card Margin="0,0,6,0" Padding="10">
+                        </Border>
+                        <Border Margin="0,0,6,0" Padding="10" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#2B2214" Offset="0.0" />
+                                    <GradientStop Color="#1B1C24" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <StackPanel>
-                                <ui:TextBlock Text="50 SMA" Appearance="Secondary" FontTypography="Caption" ToolTip="{Binding SmaTooltip}" />
-                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.Sma50, StringFormat=N1, TargetNullValue=NA}" FontTypography="BodyStrong" />
+                                <ui:TextBlock Text="50 SMA" Foreground="#94A3B8" FontTypography="Caption" ToolTip="{Binding SmaTooltip}" />
+                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.Sma50, StringFormat=N1, TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                             </StackPanel>
-                        </ui:Card>
-                        <ui:Card Margin="0,0,6,0" Padding="10">
+                        </Border>
+                        <Border Margin="0,0,6,0" Padding="10" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#221B3A" Offset="0.0" />
+                                    <GradientStop Color="#171826" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <StackPanel>
-                                <ui:TextBlock Text="200 SMA" Appearance="Secondary" FontTypography="Caption" ToolTip="{Binding SmaTooltip}" />
-                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.Sma200, StringFormat=N1, TargetNullValue=NA}" FontTypography="BodyStrong" />
+                                <ui:TextBlock Text="200 SMA" Foreground="#94A3B8" FontTypography="Caption" ToolTip="{Binding SmaTooltip}" />
+                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.Sma200, StringFormat=N1, TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                             </StackPanel>
-                        </ui:Card>
-                        <ui:Card Margin="0,0,6,0" Padding="10">
+                        </Border>
+                        <Border Margin="0,0,6,0" Padding="10" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#102B2A" Offset="0.0" />
+                                    <GradientStop Color="#151D26" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <StackPanel>
-                                <ui:TextBlock Text="RSI (14)" Appearance="Secondary" FontTypography="Caption" ToolTip="{Binding RsiTooltip}" />
-                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.Rsi14, StringFormat=F1, TargetNullValue=NA}" FontTypography="BodyStrong" />
+                                <ui:TextBlock Text="RSI (14)" Foreground="#94A3B8" FontTypography="Caption" ToolTip="{Binding RsiTooltip}" />
+                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.Rsi14, StringFormat=F1, TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                             </StackPanel>
-                        </ui:Card>
-                        <ui:Card Margin="0,0,6,0" Padding="10">
+                        </Border>
+                        <Border Margin="0,0,6,0" Padding="10" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#14233C" Offset="0.0" />
+                                    <GradientStop Color="#171B26" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <StackPanel>
-                                <ui:TextBlock Text="ATR (14)" Appearance="Secondary" FontTypography="Caption" ToolTip="{Binding AtrTooltip}" />
-                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.Atr14, StringFormat=F1, TargetNullValue=NA}" FontTypography="BodyStrong" />
+                                <ui:TextBlock Text="ATR (14)" Foreground="#94A3B8" FontTypography="Caption" ToolTip="{Binding AtrTooltip}" />
+                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.Atr14, StringFormat=F1, TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                             </StackPanel>
-                        </ui:Card>
-                        <ui:Card Padding="10">
+                        </Border>
+                        <Border Padding="10" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#152933" Offset="0.0" />
+                                    <GradientStop Color="#181C24" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <StackPanel>
-                                <ui:TextBlock Text="Vol Ratio" Appearance="Secondary" FontTypography="Caption" />
-                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.VolumeRatio, StringFormat={}{0:F2}x, TargetNullValue=NA}" FontTypography="BodyStrong" />
+                                <ui:TextBlock Text="Vol Ratio" Foreground="#94A3B8" FontTypography="Caption" />
+                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.VolumeRatio, StringFormat={}{0:F2}x, TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                             </StackPanel>
-                        </ui:Card>
+                        </Border>
                     </UniformGrid>
 
                     <!-- Interactive Candlestick + Overlay + RSI/MACD Chart -->
@@ -182,7 +234,14 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <ui:Card Grid.Column="0" Padding="14">
+                        <Border Grid.Column="0" Padding="14" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1" TextElement.Foreground="#F8FAFC">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#121C2E" Offset="0.0" />
+                                    <GradientStop Color="#172136" Offset="0.55" />
+                                    <GradientStop Color="#141824" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <StackPanel>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
@@ -192,6 +251,7 @@
                                     <ui:TextBlock Grid.Column="0"
                                                   Text="{Binding ActiveEvaluation.Name, TargetNullValue='Select a stock'}"
                                                   FontTypography="BodyStrong"
+                                                  Foreground="#F8FAFC"
                                                   VerticalAlignment="Center" />
                                     <Border Grid.Column="1"
                                             Background="{Binding ActiveActionBackground}"
@@ -205,7 +265,7 @@
                                 </Grid>
 
                                 <ui:TextBlock Text="{Binding ActiveEvaluation.ActionReason}"
-                                              Appearance="Secondary"
+                                              Foreground="#CBD5E1"
                                               TextWrapping="Wrap"
                                               Margin="0,0,0,8" />
 
@@ -217,26 +277,37 @@
                                                                Width="16"
                                                                Height="16"
                                                                Margin="0,0,6,0"
+                                                               Foreground="#4ADE80"
                                                                Visibility="{Binding Passed, Converter={StaticResource BoolToVisibility}}" />
                                                 <ui:SymbolIcon Symbol="DismissCircle24"
                                                                Width="16"
                                                                Height="16"
                                                                Margin="0,0,6,0"
+                                                               Foreground="#F87171"
                                                                Visibility="{Binding Passed, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
-                                                <ui:TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                                                <ui:TextBlock Text="{Binding Description}"
+                                                              Foreground="#E2E8F0"
+                                                              TextWrapping="Wrap" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
 
-                                <ui:TextBlock Text="{Binding ActiveEvaluation.EntryNote}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,0,0,4" />
-                                <ui:TextBlock Text="{Binding ActiveEvaluation.ExitNote}" Appearance="Secondary" TextWrapping="Wrap" />
+                                <ui:TextBlock Text="{Binding ActiveEvaluation.EntryNote}" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                <ui:TextBlock Text="{Binding ActiveEvaluation.ExitNote}" Foreground="#94A3B8" TextWrapping="Wrap" />
                             </StackPanel>
-                        </ui:Card>
+                        </Border>
 
-                        <ui:Card Grid.Column="2" Padding="14">
+                        <Border Grid.Column="2" Padding="14" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#12242E" Offset="0.0" />
+                                    <GradientStop Color="#151E2E" Offset="0.55" />
+                                    <GradientStop Color="#141824" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <StackPanel>
-                                <ui:TextBlock Text="1% Risk Position Sizer" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                                <ui:TextBlock Text="1% Risk Position Sizer" FontTypography="BodyStrong" Foreground="#F8FAFC" Margin="0,0,0,8" />
 
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
@@ -245,39 +316,45 @@
                                         <ColumnDefinition Width="90" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <ui:TextBlock Text="Portfolio (₹)" Appearance="Secondary" FontTypography="Caption" />
+                                        <ui:TextBlock Text="Portfolio (₹)" Foreground="#94A3B8" FontTypography="Caption" />
                                         <ui:TextBox Text="{Binding PortfolioCapitalText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="1000000" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <ui:TextBlock Text="Risk %" Appearance="Secondary" FontTypography="Caption" />
+                                        <ui:TextBlock Text="Risk %" Foreground="#94A3B8" FontTypography="Caption" />
                                         <ui:TextBox Text="{Binding RiskPercentText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="1.0" />
                                     </StackPanel>
                                 </Grid>
 
                                 <UniformGrid Columns="2">
                                     <StackPanel Margin="0,0,0,6">
-                                        <ui:TextBlock Text="Stop-Loss" Appearance="Secondary" FontTypography="Caption" />
-                                        <ui:TextBlock Text="{Binding ActiveEvaluation.SuggestedStopLoss, StringFormat='₹{0:N1}', TargetNullValue=NA}" FontTypography="BodyStrong" />
+                                        <ui:TextBlock Text="Stop-Loss" Foreground="#94A3B8" FontTypography="Caption" />
+                                        <ui:TextBlock Text="{Binding ActiveEvaluation.SuggestedStopLoss, StringFormat='₹{0:N1}', TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,0,6">
-                                        <ui:TextBlock Text="2R / 3R Targets" Appearance="Secondary" FontTypography="Caption" />
-                                        <ui:TextBlock Text="{Binding TargetsDisplay}" FontTypography="BodyStrong" />
+                                        <ui:TextBlock Text="2R / 3R Targets" Foreground="#94A3B8" FontTypography="Caption" />
+                                        <ui:TextBlock Text="{Binding TargetsDisplay}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                                     </StackPanel>
                                     <StackPanel>
-                                        <ui:TextBlock Text="Buy Qty" Appearance="Secondary" FontTypography="Caption" />
-                                        <ui:TextBlock Text="{Binding RecommendedShares}" FontTypography="Subtitle" />
+                                        <ui:TextBlock Text="Buy Qty" Foreground="#94A3B8" FontTypography="Caption" />
+                                        <ui:TextBlock Text="{Binding RecommendedShares}" FontTypography="Subtitle" Foreground="#5EEAD4" />
                                     </StackPanel>
                                     <StackPanel>
-                                        <ui:TextBlock Text="Capital / Alloc" Appearance="Secondary" FontTypography="Caption" />
-                                        <ui:TextBlock Text="{Binding CapitalAllocDisplay}" FontTypography="BodyStrong" />
+                                        <ui:TextBlock Text="Capital / Alloc" Foreground="#94A3B8" FontTypography="Caption" />
+                                        <ui:TextBlock Text="{Binding CapitalAllocDisplay}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                                     </StackPanel>
                                 </UniformGrid>
                             </StackPanel>
-                        </ui:Card>
+                        </Border>
                     </Grid>
 
                     <!-- Stock Stage, RSI & Best Signal Summary (Moved from Watchlist) -->
-                    <ui:Card Margin="0,10,0,0" Padding="14">
+                    <Border Margin="0,10,0,0" Padding="14" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#131A2C" Offset="0.0" />
+                                <GradientStop Color="#1B2038" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -286,21 +363,21 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0">
-                                <ui:TextBlock Text="Market Stage" Appearance="Secondary" FontTypography="Caption" />
-                                <ui:TextBlock Text="{Binding SelectedStock.StageDisplay, TargetNullValue=NA}" FontTypography="BodyStrong" />
+                                <ui:TextBlock Text="Market Stage" Foreground="#94A3B8" FontTypography="Caption" />
+                                <ui:TextBlock Text="{Binding SelectedStock.StageDisplay, TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                             </StackPanel>
 
                             <StackPanel Grid.Column="1">
-                                <ui:TextBlock Text="RSI (14)" Appearance="Secondary" FontTypography="Caption" ToolTip="{Binding RsiTooltip}" />
-                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.Rsi14, StringFormat=F1, TargetNullValue=NA}" FontTypography="BodyStrong" />
+                                <ui:TextBlock Text="RSI (14)" Foreground="#94A3B8" FontTypography="Caption" ToolTip="{Binding RsiTooltip}" />
+                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.Rsi14, StringFormat=F1, TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
-                                <ui:TextBlock Text="Best Signal Across All Strategies" Appearance="Secondary" FontTypography="Caption" />
-                                <ui:TextBlock Text="{Binding SelectedStock.BestSignalSummary, TargetNullValue=NA}" FontTypography="BodyStrong" TextWrapping="Wrap" />
+                                <ui:TextBlock Text="Best Signal Across All Strategies" Foreground="#94A3B8" FontTypography="Caption" />
+                                <ui:TextBlock Text="{Binding SelectedStock.BestSignalSummary, TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" TextWrapping="Wrap" />
                             </StackPanel>
                         </Grid>
-                    </ui:Card>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
         </Grid>

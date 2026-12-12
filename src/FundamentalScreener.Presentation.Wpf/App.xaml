@@ -11,12 +11,113 @@
             </ResourceDictionary.MergedDictionaries>
             <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />
             <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVisibility" />
+            <conv:ScoreToGradientBrushConverter x:Key="ScoreToGradientBrush" />
+
+            <!-- Soft coral-red gradient accent for ToggleSwitch, CheckBox, and selection indicators -->
+            <LinearGradientBrush x:Key="AccentFillColorDefaultBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#E06C75" Offset="0.0" />
+                <GradientStop Color="#C94A56" Offset="0.55" />
+                <GradientStop Color="#B03A46" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="AccentFillColorSecondaryBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#E87D86" Offset="0.0" />
+                <GradientStop Color="#D45864" Offset="0.55" />
+                <GradientStop Color="#BD434F" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="AccentFillColorTertiaryBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#C94A56" Offset="0.0" />
+                <GradientStop Color="#A83540" Offset="1.0" />
+            </LinearGradientBrush>
             <Style TargetType="{x:Type Page}">
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                 <Setter Property="TextElement.Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
             </Style>
             <Style TargetType="{x:Type TextBlock}">
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            </Style>
+
+            <!-- Global gradient styling for all ui:Button controls -->
+            <LinearGradientBrush x:Key="SecondaryButtonGradient" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#3B3E45" Offset="0.0" />
+                <GradientStop Color="#2D3036" Offset="0.55" />
+                <GradientStop Color="#24262B" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="SecondaryButtonHoverGradient" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#484C54" Offset="0.0" />
+                <GradientStop Color="#373A42" Offset="0.55" />
+                <GradientStop Color="#2C2E35" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="SecondaryButtonPressedGradient" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#27292E" Offset="0.0" />
+                <GradientStop Color="#1F2126" Offset="1.0" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="PrimaryButtonGradient" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#1E446E" Offset="0.0" />
+                <GradientStop Color="#132D4A" Offset="0.55" />
+                <GradientStop Color="#0E2138" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="PrimaryButtonHoverGradient" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#275485" Offset="0.0" />
+                <GradientStop Color="#18395C" Offset="0.55" />
+                <GradientStop Color="#122945" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="PrimaryButtonPressedGradient" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#122945" Offset="0.0" />
+                <GradientStop Color="#0B1A2C" Offset="1.0" />
+            </LinearGradientBrush>
+
+            <Style TargetType="{x:Type ui:Button}" BasedOn="{StaticResource DefaultUiButtonStyle}">
+                <Setter Property="Background" Value="{StaticResource SecondaryButtonGradient}" />
+                <Setter Property="MouseOverBackground" Value="{StaticResource SecondaryButtonHoverGradient}" />
+                <Setter Property="PressedBackground" Value="{StaticResource SecondaryButtonPressedGradient}" />
+                <Setter Property="BorderBrush" Value="#484C56" />
+                <Setter Property="MouseOverBorderBrush" Value="#606573" />
+                <Setter Property="Foreground" Value="#F3F4F6" />
+                <Style.Triggers>
+                    <Trigger Property="Appearance" Value="Primary">
+                        <Setter Property="Background" Value="{StaticResource PrimaryButtonGradient}" />
+                        <Setter Property="MouseOverBackground" Value="{StaticResource PrimaryButtonHoverGradient}" />
+                        <Setter Property="PressedBackground" Value="{StaticResource PrimaryButtonPressedGradient}" />
+                        <Setter Property="BorderBrush" Value="#3870AD" />
+                        <Setter Property="MouseOverBorderBrush" Value="#5592D6" />
+                        <Setter Property="Foreground" Value="White" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.45" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- Global gradient styling for all ComboBox controls -->
+            <LinearGradientBrush x:Key="ComboBoxGradient" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#212A3E" Offset="0.0" />
+                <GradientStop Color="#171E2E" Offset="0.55" />
+                <GradientStop Color="#121826" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="ComboBoxHoverGradient" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#2A364F" Offset="0.0" />
+                <GradientStop Color="#1E273B" Offset="0.55" />
+                <GradientStop Color="#161E2E" Offset="1.0" />
+            </LinearGradientBrush>
+
+            <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource DefaultComboBoxStyle}">
+                <Setter Property="Background" Value="{StaticResource ComboBoxGradient}" />
+                <Setter Property="BorderBrush" Value="#334155" />
+                <Setter Property="Foreground" Value="#F8FAFC" />
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{StaticResource ComboBoxHoverGradient}" />
+                        <Setter Property="BorderBrush" Value="#475569" />
+                    </Trigger>
+                    <Trigger Property="IsDropDownOpen" Value="True">
+                        <Setter Property="Background" Value="{StaticResource ComboBoxHoverGradient}" />
+                        <Setter Property="BorderBrush" Value="#3870AD" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.45" />
+                    </Trigger>
+                </Style.Triggers>
             </Style>
         </ResourceDictionary>
     </Application.Resources>
