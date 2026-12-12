@@ -55,11 +55,13 @@ public partial class App : System.Windows.Application
 
                 services.AddSingleton<INavigationViewPageProvider, PageService>();
                 services.AddSingleton<IFileSaveDialogService, FileSaveDialogService>();
+                services.AddSingleton<TechnicalPreferencesService>();
 
                 services.AddSingleton<MainWindowViewModel>();
                 services.AddSingleton<ScreenerViewModel>();
                 services.AddSingleton<StockDetailViewModel>();
                 services.AddSingleton<TechnicalAnalysisViewModel>();
+                services.AddSingleton<TradeJournalViewModel>();
                 services.AddSingleton<SettingsViewModel>();
                 services.AddSingleton<FundamentalGuideViewModel>();
                 services.AddSingleton<TechnicalGuideViewModel>();
@@ -69,6 +71,7 @@ public partial class App : System.Windows.Application
                 services.AddSingleton<ScreenerPage>();
                 services.AddSingleton<StockDetailPage>();
                 services.AddSingleton<TechnicalAnalysisPage>();
+                services.AddSingleton<TradeJournalPage>();
                 services.AddSingleton<SettingsPage>();
                 services.AddSingleton<FundamentalGuidePage>();
                 services.AddSingleton<TechnicalGuidePage>();

@@ -62,6 +62,7 @@ public static class DependencyInjection
         services.AddSingleton<IScreenCache, JsonFileScreenCache>();
         services.AddSingleton<ITechnicalCache, JsonFileTechnicalCache>();
         services.AddSingleton<IWatchlistStore, JsonWatchlistStore>();
+        services.AddSingleton<ITradeJournalStore>(_ => new SqliteTradeJournalStore());
 
         return services;
     }

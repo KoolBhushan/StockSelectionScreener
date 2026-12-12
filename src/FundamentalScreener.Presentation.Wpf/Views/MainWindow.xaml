@@ -60,6 +60,12 @@
                         <ui:SymbolIcon Symbol="DataTrending24" />
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="Trade Journal"
+                                       TargetPageType="{x:Type views:TradeJournalPage}">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Symbol="ClipboardTaskListLtr24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
                 <ui:NavigationViewItem Content="Fundamental Guide"
                                        TargetPageType="{x:Type views:FundamentalGuidePage}">
                     <ui:NavigationViewItem.Icon>

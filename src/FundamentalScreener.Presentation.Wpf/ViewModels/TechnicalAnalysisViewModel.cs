@@ -7,12 +7,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FundamentalScreener.Application.Abstractions;
 using FundamentalScreener.Application.Features.Guides;
+using FundamentalScreener.Application.Features.Journal;
 using FundamentalScreener.Application.Features.Screening;
 using FundamentalScreener.Application.Features.Technicals;
 using FundamentalScreener.Application.Features.Watchlist;
 using FundamentalScreener.Domain.Entities;
 using FundamentalScreener.Domain.Enums;
 using FundamentalScreener.Domain.ValueObjects;
+using FundamentalScreener.Presentation.Services;
 using Microsoft.Extensions.Logging;
 
 namespace FundamentalScreener.Presentation.ViewModels;
@@ -25,9 +27,12 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     private readonly RemoveFromWatchlistHandler _removeFromWatchlistHandler;
     private readonly RunTechnicalScanHandler _runTechnicalScanHandler;
     private readonly GetAcronymDefinitionsHandler _getAcronymDefinitionsHandler;
+    private readonly LogTradeEntryHandler _logTradeEntryHandler;
     private readonly StockDetailViewModel _detailViewModel;
     private readonly ScreenerViewModel _screenerViewModel;
     private readonly ILogger<TechnicalAnalysisViewModel> _logger;
+
+    public TechnicalPreferencesService PreferencesService { get; }
 
     private IReadOnlyList<WatchlistItem> _watchlistItems = [];
     private bool _tooltipsLoaded;
@@ -119,24 +124,47 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     [ObservableProperty]
     private string smaTooltip = "Simple Moving Average (50 / 200)";
 
+    [ObservableProperty]
+    private bool isLogTradeOpen;
+
+    [ObservableProperty]
+    private string tradeEntryPriceText = string.Empty;
+
+    [ObservableProperty]
+    private string tradeQuantityText = string.Empty;
+
+    [ObservableProperty]
+    private string tradeStopLossText = string.Empty;
+
+    [ObservableProperty]
+    private string tradeNotesText = string.Empty;
+
     public TechnicalAnalysisViewModel(
         GetWatchlistHandler getWatchlistHandler,
         RemoveFromWatchlistHandler removeFromWatchlistHandler,
         RunTechnicalScanHandler runTechnicalScanHandler,
         GetAcronymDefinitionsHandler getAcronymDefinitionsHandler,
+        LogTradeEntryHandler logTradeEntryHandler,
         StockDetailViewModel detailViewModel,
         ScreenerViewModel screenerViewModel,
+        TechnicalPreferencesService preferencesService,
         ILogger<TechnicalAnalysisViewModel> logger)
     {
         _getWatchlistHandler = getWatchlistHandler;
         _removeFromWatchlistHandler = removeFromWatchlistHandler;
         _runTechnicalScanHandler = runTechnicalScanHandler;
         _getAcronymDefinitionsHandler = getAcronymDefinitionsHandler;
+        _logTradeEntryHandler = logTradeEntryHandler;
         _detailViewModel = detailViewModel;
         _screenerViewModel = screenerViewModel;
+        PreferencesService = preferencesService;
         _logger = logger;
 
-        selectedStrategy = StrategyOptions[0];
+        var saved = preferencesService.Current;
+        portfolioCapitalText = saved.PortfolioCapitalText;
+        riskPercentText = saved.RiskPercentText;
+        selectedWatchlistName = WatchlistDefaults.Normalize(saved.SelectedWatchlistName);
+        selectedStrategy = StrategyOptions.FirstOrDefault(s => s.Type == saved.SelectedStrategy) ?? StrategyOptions[0];
     }
 
     public bool PrepareStockDetailsForSelected()
@@ -198,17 +226,39 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     }
 
     partial void OnSelectedStockChanged(TechnicalResultDto? value) => RefreshActiveEvaluation();
-    partial void OnSelectedStrategyChanged(TechnicalStrategyOption value) => RefreshActiveEvaluation();
-    partial void OnPortfolioCapitalTextChanged(string value) => RecalculatePositionSize();
-    partial void OnRiskPercentTextChanged(string value) => RecalculatePositionSize();
+    partial void OnSelectedStrategyChanged(TechnicalStrategyOption value)
+    {
+        RefreshActiveEvaluation();
+        SavePreferences();
+    }
+
+    partial void OnPortfolioCapitalTextChanged(string value)
+    {
+        RecalculatePositionSize();
+        SavePreferences();
+    }
+
+    partial void OnRiskPercentTextChanged(string value)
+    {
+        RecalculatePositionSize();
+        SavePreferences();
+    }
 
     partial void OnSelectedWatchlistNameChanged(string value)
     {
         if (_suppressWatchlistSwitch || string.IsNullOrWhiteSpace(value))
             return;
 
+        SavePreferences();
         _ = SwitchWatchlistAsync(value);
     }
+
+    private void SavePreferences() =>
+        PreferencesService?.UpdateViewModelState(
+            PortfolioCapitalText,
+            RiskPercentText,
+            SelectedStrategy.Type,
+            SelectedWatchlistName);
 
     private async Task SwitchWatchlistAsync(string watchlistName)
     {
@@ -408,7 +458,73 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
         TargetsDisplay = ActiveEvaluation is { Target2R: not null, Target3R: not null }
             ? $"₹{ActiveEvaluation.Target2R.Value:N0} / ₹{ActiveEvaluation.Target3R.Value:N0}"
             : "NA / NA";
+        IsLogTradeOpen = false;
         RecalculatePositionSize();
+    }
+
+    [RelayCommand]
+    private void OpenLogTrade()
+    {
+        if (SelectedStock is null)
+        {
+            ErrorMessage = "Select a stock first before logging a trade.";
+            return;
+        }
+
+        ErrorMessage = null;
+        var cmp = SelectedStock.Indicators.LatestPrice;
+        var defaultStop = ActiveEvaluation?.SuggestedStopLoss ?? Math.Round(cmp * 0.95m, 1);
+
+        TradeEntryPriceText = cmp.ToString("F2", CultureInfo.InvariantCulture);
+        TradeQuantityText = (RecommendedShares > 0 ? RecommendedShares : 1).ToString(CultureInfo.InvariantCulture);
+        TradeStopLossText = defaultStop.ToString("F2", CultureInfo.InvariantCulture);
+        TradeNotesText = string.Empty;
+        IsLogTradeOpen = true;
+    }
+
+    [RelayCommand]
+    private void CancelLogTrade() => IsLogTradeOpen = false;
+
+    [RelayCommand]
+    private async Task SaveLoggedTradeAsync(CancellationToken cancellationToken)
+    {
+        if (SelectedStock is null)
+            return;
+
+        if (!decimal.TryParse(TradeEntryPriceText?.Replace(",", string.Empty).Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var entryPrice) ||
+            !int.TryParse(TradeQuantityText?.Replace(",", string.Empty).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var qty) ||
+            !decimal.TryParse(TradeStopLossText?.Replace(",", string.Empty).Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var stopLoss))
+        {
+            ErrorMessage = "Enter valid numeric values for Entry Price, Quantity, and Stop-Loss.";
+            return;
+        }
+
+        ErrorMessage = null;
+        var result = await _logTradeEntryHandler.HandleAsync(
+            new LogTradeEntryCommand(
+                Symbol: SelectedStock.Symbol,
+                CompanyName: SelectedStock.Name,
+                WatchlistName: SelectedWatchlistName,
+                TechnicalStrategy: SelectedStrategy.Type,
+                EntryPrice: entryPrice,
+                Quantity: qty,
+                InitialStopLoss: stopLoss,
+                Target2R: ActiveEvaluation?.Target2R,
+                Target3R: ActiveEvaluation?.Target3R,
+                FundamentalScoreAtEntry: SelectedStock.FundamentalScore,
+                GradeAtEntry: SelectedStock.FundamentalGrade,
+                EntryNotes: TradeNotesText),
+            cancellationToken);
+
+        if (result.IsSuccess && result.Value is { } trade)
+        {
+            IsLogTradeOpen = false;
+            StatusMessage = $"Logged {trade.Quantity} {trade.Symbol} @ ₹{trade.EntryPrice:N1} (SL ₹{trade.InitialStopLoss:N1}) to Trade Journal.";
+        }
+        else
+        {
+            ErrorMessage = result.Errors.FirstOrDefault()?.Message ?? "Could not log trade.";
+        }
     }
 
     private void RecalculatePositionSize()

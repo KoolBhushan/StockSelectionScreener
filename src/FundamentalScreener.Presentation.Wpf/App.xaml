@@ -12,6 +12,7 @@
             <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />
             <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVisibility" />
             <conv:ScoreToGradientBrushConverter x:Key="ScoreToGradientBrush" />
+            <conv:TradeRowBrushConverter x:Key="TradeRowBrush" />
 
             <!-- Soft coral-red gradient accent for ToggleSwitch, CheckBox, and selection indicators -->
             <LinearGradientBrush x:Key="AccentFillColorDefaultBrush" StartPoint="0,0" EndPoint="1,1">
