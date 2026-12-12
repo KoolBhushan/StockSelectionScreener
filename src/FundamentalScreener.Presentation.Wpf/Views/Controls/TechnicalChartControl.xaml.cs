@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using FundamentalScreener.Application.Features.Technicals;
 using FundamentalScreener.Domain.ValueObjects;
+using FundamentalScreener.Presentation.Services;
 using ScottPlot;
 using Serilog;
 
@@ -24,7 +25,20 @@ public partial class TechnicalChartControl : UserControl
         typeof(TechnicalChartControl),
         new PropertyMetadata(null, OnChartDataChanged));
 
+    public static readonly DependencyProperty PreferencesProperty = DependencyProperty.Register(
+        nameof(Preferences),
+        typeof(TechnicalPreferencesService),
+        typeof(TechnicalChartControl),
+        new PropertyMetadata(null, OnPreferencesChanged));
+
     private int _visibleBars = 126; // Default 6M view
+    private bool _suppressSave;
+
+    public TechnicalPreferencesService? Preferences
+    {
+        get => (TechnicalPreferencesService?)GetValue(PreferencesProperty);
+        set => SetValue(PreferencesProperty, value);
+    }
 
     public TechnicalResultDto? StockResult
     {
@@ -50,21 +64,78 @@ public partial class TechnicalChartControl : UserControl
             control.RenderCharts();
     }
 
+    private static void OnPreferencesChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is TechnicalChartControl control)
+            control.ApplySavedPreferences();
+    }
+
+    private void ApplySavedPreferences()
+    {
+        var prefs = Preferences?.Current;
+        if (prefs is null)
+            return;
+
+        _suppressSave = true;
+        try
+        {
+            _visibleBars = prefs.VisibleBars > 0 ? prefs.VisibleBars : 126;
+            ShowEma20Box.IsChecked = prefs.ShowEma20;
+            ShowSma50Box.IsChecked = prefs.ShowSma50;
+            ShowSma200Box.IsChecked = prefs.ShowSma200;
+            ShowBbBox.IsChecked = prefs.ShowBollinger;
+            ShowFibBox.IsChecked = prefs.ShowFibonacci;
+            ShowLevelsBox.IsChecked = prefs.ShowLevels;
+            if (prefs.LowerPanelIndex >= 0 && prefs.LowerPanelIndex < LowerPanelSelector.Items.Count)
+                LowerPanelSelector.SelectedIndex = prefs.LowerPanelIndex;
+        }
+        finally
+        {
+            _suppressSave = false;
+        }
+
+        RenderCharts();
+    }
+
+    private void PersistChartState()
+    {
+        if (_suppressSave || !IsLoaded)
+            return;
+
+        Preferences?.UpdateChartState(
+            _visibleBars,
+            ShowEma20Box.IsChecked == true,
+            ShowSma50Box.IsChecked == true,
+            ShowSma200Box.IsChecked == true,
+            ShowBbBox.IsChecked == true,
+            ShowFibBox.IsChecked == true,
+            ShowLevelsBox.IsChecked == true,
+            LowerPanelSelector.SelectedIndex);
+    }
+
     private void RangeButton_OnClick(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement fe && int.TryParse(fe.Tag?.ToString(), out var bars))
         {
             _visibleBars = bars;
+            PersistChartState();
             RenderCharts();
         }
     }
 
-    private void OverlayChanged(object sender, RoutedEventArgs e) => RenderCharts();
+    private void OverlayChanged(object sender, RoutedEventArgs e)
+    {
+        PersistChartState();
+        RenderCharts();
+    }
 
     private void LowerPanelSelector_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (IsLoaded)
+        {
+            PersistChartState();
             RenderCharts();
+        }
     }
 
     private void RenderCharts()

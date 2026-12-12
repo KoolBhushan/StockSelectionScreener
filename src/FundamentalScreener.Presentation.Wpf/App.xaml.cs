@@ -55,6 +55,7 @@ public partial class App : System.Windows.Application
 
                 services.AddSingleton<INavigationViewPageProvider, PageService>();
                 services.AddSingleton<IFileSaveDialogService, FileSaveDialogService>();
+                services.AddSingleton<TechnicalPreferencesService>();
 
                 services.AddSingleton<MainWindowViewModel>();
                 services.AddSingleton<ScreenerViewModel>();

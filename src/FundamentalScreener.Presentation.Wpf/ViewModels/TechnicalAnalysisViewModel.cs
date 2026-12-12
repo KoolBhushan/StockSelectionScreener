@@ -14,6 +14,7 @@ using FundamentalScreener.Application.Features.Watchlist;
 using FundamentalScreener.Domain.Entities;
 using FundamentalScreener.Domain.Enums;
 using FundamentalScreener.Domain.ValueObjects;
+using FundamentalScreener.Presentation.Services;
 using Microsoft.Extensions.Logging;
 
 namespace FundamentalScreener.Presentation.ViewModels;
@@ -30,6 +31,8 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     private readonly StockDetailViewModel _detailViewModel;
     private readonly ScreenerViewModel _screenerViewModel;
     private readonly ILogger<TechnicalAnalysisViewModel> _logger;
+
+    public TechnicalPreferencesService PreferencesService { get; }
 
     private IReadOnlyList<WatchlistItem> _watchlistItems = [];
     private bool _tooltipsLoaded;
@@ -144,6 +147,7 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
         LogTradeEntryHandler logTradeEntryHandler,
         StockDetailViewModel detailViewModel,
         ScreenerViewModel screenerViewModel,
+        TechnicalPreferencesService preferencesService,
         ILogger<TechnicalAnalysisViewModel> logger)
     {
         _getWatchlistHandler = getWatchlistHandler;
@@ -153,9 +157,14 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
         _logTradeEntryHandler = logTradeEntryHandler;
         _detailViewModel = detailViewModel;
         _screenerViewModel = screenerViewModel;
+        PreferencesService = preferencesService;
         _logger = logger;
 
-        selectedStrategy = StrategyOptions[0];
+        var saved = preferencesService.Current;
+        portfolioCapitalText = saved.PortfolioCapitalText;
+        riskPercentText = saved.RiskPercentText;
+        selectedWatchlistName = WatchlistDefaults.Normalize(saved.SelectedWatchlistName);
+        selectedStrategy = StrategyOptions.FirstOrDefault(s => s.Type == saved.SelectedStrategy) ?? StrategyOptions[0];
     }
 
     public bool PrepareStockDetailsForSelected()
@@ -217,17 +226,39 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     }
 
     partial void OnSelectedStockChanged(TechnicalResultDto? value) => RefreshActiveEvaluation();
-    partial void OnSelectedStrategyChanged(TechnicalStrategyOption value) => RefreshActiveEvaluation();
-    partial void OnPortfolioCapitalTextChanged(string value) => RecalculatePositionSize();
-    partial void OnRiskPercentTextChanged(string value) => RecalculatePositionSize();
+    partial void OnSelectedStrategyChanged(TechnicalStrategyOption value)
+    {
+        RefreshActiveEvaluation();
+        SavePreferences();
+    }
+
+    partial void OnPortfolioCapitalTextChanged(string value)
+    {
+        RecalculatePositionSize();
+        SavePreferences();
+    }
+
+    partial void OnRiskPercentTextChanged(string value)
+    {
+        RecalculatePositionSize();
+        SavePreferences();
+    }
 
     partial void OnSelectedWatchlistNameChanged(string value)
     {
         if (_suppressWatchlistSwitch || string.IsNullOrWhiteSpace(value))
             return;
 
+        SavePreferences();
         _ = SwitchWatchlistAsync(value);
     }
+
+    private void SavePreferences() =>
+        PreferencesService?.UpdateViewModelState(
+            PortfolioCapitalText,
+            RiskPercentText,
+            SelectedStrategy.Type,
+            SelectedWatchlistName);
 
     private async Task SwitchWatchlistAsync(string watchlistName)
     {

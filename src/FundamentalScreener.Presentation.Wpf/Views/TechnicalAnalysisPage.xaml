@@ -244,7 +244,8 @@
                     <!-- Interactive Candlestick + Overlay + RSI/MACD Chart -->
                     <controls:TechnicalChartControl Margin="0,0,0,10"
                                                     StockResult="{Binding SelectedStock}"
-                                                    ActiveEvaluation="{Binding ActiveEvaluation}" />
+                                                    ActiveEvaluation="{Binding ActiveEvaluation}"
+                                                    Preferences="{Binding PreferencesService}" />
 
                     <!-- Strategy Evaluation Checklist + 1% Risk Position Sizer -->
                     <Grid>
