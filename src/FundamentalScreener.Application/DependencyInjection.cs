@@ -2,6 +2,7 @@
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
 using FundamentalScreener.Application.Features.Guides;
+using FundamentalScreener.Application.Features.Journal;
 using FundamentalScreener.Application.Features.Screening;
 using FundamentalScreener.Application.Features.Technicals;
 using FundamentalScreener.Application.Features.Watchlist;
@@ -30,6 +31,11 @@ public static class DependencyInjection
         services.AddTransient<SaveToWatchlistHandler>();
         services.AddTransient<RemoveFromWatchlistHandler>();
         services.AddTransient<RunTechnicalScanHandler>();
+        services.AddTransient<LogTradeEntryHandler>();
+        services.AddTransient<LogTradeExitHandler>();
+        services.AddTransient<UpdateTrailingStopHandler>();
+        services.AddTransient<DeleteTradeHandler>();
+        services.AddTransient<GetPortfolioSummaryHandler>();
         return services;
     }
 }
