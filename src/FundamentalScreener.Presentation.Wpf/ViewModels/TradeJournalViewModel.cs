@@ -3,12 +3,15 @@
 
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FundamentalScreener.Application.Features.Journal;
 using FundamentalScreener.Domain.Entities;
 using FundamentalScreener.Domain.Enums;
 using FundamentalScreener.Domain.ValueObjects;
+using FundamentalScreener.Presentation.Services;
 using Microsoft.Extensions.Logging;
 
 namespace FundamentalScreener.Presentation.ViewModels;
@@ -20,6 +23,7 @@ public partial class TradeJournalViewModel : ObservableObject
     private readonly LogTradeExitHandler _logTradeExitHandler;
     private readonly UpdateTrailingStopHandler _updateTrailingStopHandler;
     private readonly DeleteTradeHandler _deleteTradeHandler;
+    private readonly IFileSaveDialogService _fileSaveDialogService;
     private readonly ILogger<TradeJournalViewModel> _logger;
 
     private IReadOnlyList<TradeMetrics> _allTrades = [];
@@ -54,6 +58,14 @@ public partial class TradeJournalViewModel : ObservableObject
 
     [ObservableProperty]
     private ObservableCollection<TradeMetrics> filteredTrades = [];
+
+    [ObservableProperty]
+    private ObservableCollection<StrategyAttributionRow> watchlistAttribution = [];
+
+    [ObservableProperty]
+    private ObservableCollection<StrategyAttributionRow> technicalAttribution = [];
+
+    public IReadOnlyList<(DateTime Date, double CumulativePnL)> EquityCurvePoints { get; private set; } = [];
 
     [ObservableProperty]
     private TradeMetrics? selectedTrade;
@@ -163,6 +175,7 @@ public partial class TradeJournalViewModel : ObservableObject
         LogTradeExitHandler logTradeExitHandler,
         UpdateTrailingStopHandler updateTrailingStopHandler,
         DeleteTradeHandler deleteTradeHandler,
+        IFileSaveDialogService fileSaveDialogService,
         ILogger<TradeJournalViewModel> logger)
     {
         _getPortfolioSummaryHandler = getPortfolioSummaryHandler;
@@ -170,6 +183,7 @@ public partial class TradeJournalViewModel : ObservableObject
         _logTradeExitHandler = logTradeExitHandler;
         _updateTrailingStopHandler = updateTrailingStopHandler;
         _deleteTradeHandler = deleteTradeHandler;
+        _fileSaveDialogService = fileSaveDialogService;
         _logger = logger;
     }
 
@@ -200,8 +214,11 @@ public partial class TradeJournalViewModel : ObservableObject
         {
             var prevId = SelectedTrade?.Trade.Id;
             var result = await _getPortfolioSummaryHandler.HandleAsync(refreshLivePrices, cancellationToken);
-            Summary = result;
             _allTrades = result.Trades;
+            WatchlistAttribution = new ObservableCollection<StrategyAttributionRow>(result.ByWatchlist);
+            TechnicalAttribution = new ObservableCollection<StrategyAttributionRow>(result.ByTechnicalStrategy);
+            EquityCurvePoints = BuildEquityCurve(result.Trades);
+            Summary = result;
 
             DeployedCapitalDisplay = $"₹{result.TotalDeployedCapital:N0}";
             OpenRiskDisplay = $"₹{result.TotalOpenRiskAmount:N0}";
@@ -464,6 +481,97 @@ public partial class TradeJournalViewModel : ObservableObject
 
         await _deleteTradeHandler.HandleAsync(SelectedTrade.Trade.Id, cancellationToken);
         await LoadSummaryAsync(refreshLivePrices: false, cancellationToken);
+    }
+
+    [RelayCommand]
+    private async Task ExportCsvAsync(CancellationToken cancellationToken)
+    {
+        if (_allTrades.Count == 0)
+        {
+            ErrorMessage = "Log at least one trade before exporting.";
+            return;
+        }
+
+        var defaultName = $"trade_journal_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
+        var filePath = _fileSaveDialogService.ShowCsvSaveDialog(defaultName);
+        if (string.IsNullOrWhiteSpace(filePath))
+            return;
+
+        try
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("TradeId,Symbol,CompanyName,WatchlistName,TechnicalStrategy,Status,EntryDateUtc,EntryPrice,Quantity,RemainingQty,InitialStopLoss,CurrentStopLoss,Target2R,Target3R,LatestPrice,RealizedPnL,UnrealizedPnL,RealizedRMultiple,EntryNotes");
+            foreach (var m in _allTrades)
+            {
+                var t = m.Trade;
+                sb.AppendLine(string.Join(",",
+                    EscapeCsv(t.Id.ToString()),
+                    EscapeCsv(t.Symbol),
+                    EscapeCsv(t.CompanyName),
+                    EscapeCsv(t.WatchlistName),
+                    EscapeCsv(t.TechnicalStrategy.ToString()),
+                    EscapeCsv(t.Status.ToString()),
+                    EscapeCsv(t.EntryDateUtc.ToString("O", CultureInfo.InvariantCulture)),
+                    t.EntryPrice.ToString("F2", CultureInfo.InvariantCulture),
+                    t.Quantity.ToString(CultureInfo.InvariantCulture),
+                    m.RemainingQuantity.ToString(CultureInfo.InvariantCulture),
+                    t.InitialStopLoss.ToString("F2", CultureInfo.InvariantCulture),
+                    t.CurrentStopLoss.ToString("F2", CultureInfo.InvariantCulture),
+                    t.Target2R?.ToString("F2", CultureInfo.InvariantCulture) ?? string.Empty,
+                    t.Target3R?.ToString("F2", CultureInfo.InvariantCulture) ?? string.Empty,
+                    m.LatestPrice?.ToString("F2", CultureInfo.InvariantCulture) ?? string.Empty,
+                    m.RealizedPnL.ToString("F2", CultureInfo.InvariantCulture),
+                    m.UnrealizedPnL?.ToString("F2", CultureInfo.InvariantCulture) ?? string.Empty,
+                    m.RealizedRMultiple.ToString("F2", CultureInfo.InvariantCulture),
+                    EscapeCsv(t.EntryNotes ?? string.Empty)));
+            }
+
+            await File.WriteAllTextAsync(filePath, sb.ToString(), Encoding.UTF8, cancellationToken);
+            StatusMessage = $"Exported {_allTrades.Count} trade(s) to {filePath}.";
+        }
+        catch (OperationCanceledException)
+        {
+            StatusMessage = "Export cancelled.";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed exporting trade journal CSV");
+            ErrorMessage = $"Export failed: {ex.Message}";
+        }
+    }
+
+    private static IReadOnlyList<(DateTime Date, double CumulativePnL)> BuildEquityCurve(IReadOnlyList<TradeMetrics> trades)
+    {
+        var exitLegs = trades
+            .SelectMany(m => m.Trade.Exits.Select(e => (
+                ExitDate: e.ExitDateUtc.LocalDateTime,
+                PnL: (e.ExitPrice - m.Trade.EntryPrice) * e.Quantity - e.Charges)))
+            .OrderBy(x => x.ExitDate)
+            .ToList();
+
+        if (exitLegs.Count == 0)
+            return [];
+
+        var points = new List<(DateTime Date, double CumulativePnL)>
+        {
+            (exitLegs[0].ExitDate.AddMinutes(-1), 0d)
+        };
+
+        var running = 0m;
+        foreach (var leg in exitLegs)
+        {
+            running += leg.PnL;
+            points.Add((leg.ExitDate, (double)running));
+        }
+
+        return points;
+    }
+
+    private static string EscapeCsv(string value)
+    {
+        if (value.Contains(',') || value.Contains('"') || value.Contains('\n') || value.Contains('\r'))
+            return $"\"{value.Replace("\"", "\"\"")}\"";
+        return value;
     }
 
     private static string FormatSignedCurrency(decimal value) =>

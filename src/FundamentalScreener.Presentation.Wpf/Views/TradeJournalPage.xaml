@@ -2,6 +2,7 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:scott="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
       Title="Trade Journal &amp; Portfolio"
       ScrollViewer.VerticalScrollBarVisibility="Disabled">
     <Grid Margin="20,12,20,20">
@@ -11,6 +12,8 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="215" />
         </Grid.RowDefinitions>
 
         <!-- Portfolio KPI Strip -->
@@ -106,12 +109,13 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="12" />
-                    <ColumnDefinition Width="145" />
+                    <ColumnDefinition Width="140" />
                     <ColumnDefinition Width="8" />
-                    <ColumnDefinition Width="210" />
+                    <ColumnDefinition Width="195" />
                     <ColumnDefinition Width="8" />
-                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="155" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
@@ -145,27 +149,34 @@
                            Margin="0,0,8,0" />
 
                 <ui:Button Grid.Column="4"
+                           Content="Export CSV"
+                           Appearance="Secondary"
+                           Icon="{ui:SymbolIcon ArrowDownload24}"
+                           Command="{Binding ExportCsvCommand}"
+                           Margin="0,0,8,0" />
+
+                <ui:Button Grid.Column="5"
                            ToolTip="Delete selected trade entry"
                            Appearance="Secondary"
                            Icon="{ui:SymbolIcon Delete24}"
                            Command="{Binding DeleteSelectedTradeCommand}" />
 
-                <ComboBox Grid.Column="6"
+                <ComboBox Grid.Column="7"
                           ItemsSource="{Binding StatusFilters}"
                           SelectedItem="{Binding SelectedStatusFilter}"
                           ToolTip="Filter by trade status" />
 
-                <ComboBox Grid.Column="8"
+                <ComboBox Grid.Column="9"
                           ItemsSource="{Binding WatchlistFilters}"
                           SelectedItem="{Binding SelectedWatchlistFilter}"
                           ToolTip="Filter by fundamental watchlist" />
 
-                <ui:TextBox Grid.Column="10"
+                <ui:TextBox Grid.Column="11"
                             Text="{Binding SearchFilter, UpdateSourceTrigger=PropertyChanged}"
                             PlaceholderText="Search symbol..."
                             Icon="{ui:SymbolIcon Search24}" />
 
-                <StackPanel Grid.Column="11" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <StackPanel Grid.Column="12" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <ui:ProgressRing IsIndeterminate="True"
                                      Width="18"
                                      Height="18"
@@ -397,5 +408,58 @@
                 </ui:DataGrid.Columns>
             </ui:DataGrid>
         </ui:Card>
+
+        <!-- Bottom Analytics: Equity Curve + Strategy Attribution -->
+        <Grid Grid.Row="6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.15*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Padding="10" CornerRadius="8" Background="#141824" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <ui:TextBlock Grid.Row="0"
+                                  Text="Cumulative Realized P&amp;L Equity Curve (₹)"
+                                  FontTypography="BodyStrong"
+                                  Foreground="#F8FAFC"
+                                  Margin="2,0,0,6" />
+                    <scott:WpfPlot x:Name="EquityPlot" Grid.Row="1" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Padding="10" CornerRadius="8" Background="#141824" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <ui:TextBlock Grid.Row="0"
+                                  Text="Strategy Attribution (By Fundamental Watchlist)"
+                                  FontTypography="BodyStrong"
+                                  Foreground="#F8FAFC"
+                                  Margin="2,0,0,6" />
+                    <ui:DataGrid Grid.Row="1"
+                                 ItemsSource="{Binding WatchlistAttribution}"
+                                 AutoGenerateColumns="False"
+                                 IsReadOnly="True"
+                                 CanUserAddRows="False"
+                                 GridLinesVisibility="Horizontal"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ui:DataGrid.Columns>
+                            <DataGridTextColumn Header="Watchlist" Binding="{Binding GroupName}" Width="1.5*" />
+                            <DataGridTextColumn Header="Trades" Binding="{Binding TotalTrades}" Width="58" />
+                            <DataGridTextColumn Header="Win %" Binding="{Binding WinRatePct, StringFormat=F1}" Width="62" />
+                            <DataGridTextColumn Header="Realized (₹)" Binding="{Binding RealizedPnL, StringFormat=N0}" Width="92" />
+                            <DataGridTextColumn Header="Avg R" Binding="{Binding AverageRMultiple, StringFormat=F2}" Width="62" />
+                        </ui:DataGrid.Columns>
+                    </ui:DataGrid>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </Page>
