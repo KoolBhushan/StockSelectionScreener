@@ -22,6 +22,12 @@ public static class DependencyInjection
                 "ScreenerIn:BaseUrl must be an absolute URI.")
             .ValidateOnStart();
 
+        services.AddOptions<YahooFinanceOptions>()
+            .Bind(configuration.GetSection(YahooFinanceOptions.SectionName))
+            .Validate(o => Uri.TryCreate(o.BaseUrl, UriKind.Absolute, out _),
+                "YahooFinance:BaseUrl must be an absolute URI.")
+            .ValidateOnStart();
+
         services.AddSingleton<CookieContainer>();
 
         services.AddHttpClient<IScreenerDataSource, ScreenerInClient>((sp, client) =>
@@ -40,10 +46,22 @@ public static class DependencyInjection
                 AllowAutoRedirect = true
             });
 
+        services.AddHttpClient<IYahooFinanceClient, YahooFinanceClient>(client =>
+        {
+            var opts = configuration.GetSection(YahooFinanceOptions.SectionName).Get<YahooFinanceOptions>()
+                       ?? new YahooFinanceOptions();
+            client.BaseAddress = new Uri(opts.BaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(opts.TimeoutSeconds);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
+        });
+
         services.AddSingleton<IReportExporter, CsvReportExporter>();
         services.AddSingleton<IGuideReader, FileGuideReader>();
         services.AddSingleton<IStrategyPresetStore, JsonStrategyPresetStore>();
         services.AddSingleton<IScreenCache, JsonFileScreenCache>();
+        services.AddSingleton<ITechnicalCache, JsonFileTechnicalCache>();
+        services.AddSingleton<IWatchlistStore, JsonWatchlistStore>();
 
         return services;
     }

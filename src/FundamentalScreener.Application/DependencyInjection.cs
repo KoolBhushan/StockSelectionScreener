@@ -3,6 +3,8 @@
 
 using FundamentalScreener.Application.Features.Guides;
 using FundamentalScreener.Application.Features.Screening;
+using FundamentalScreener.Application.Features.Technicals;
+using FundamentalScreener.Application.Features.Watchlist;
 using FundamentalScreener.Domain.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,6 +15,9 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddSingleton<FundamentalScoringService>();
+        services.AddSingleton<TechnicalIndicatorService>();
+        services.AddSingleton<TechnicalStrategyEvaluator>();
+
         services.AddTransient<GetStrategiesHandler>();
         services.AddTransient<SaveCustomStrategyHandler>();
         services.AddTransient<DeleteCustomStrategyHandler>();
@@ -21,6 +26,10 @@ public static class DependencyInjection
         services.AddTransient<ExportReportHandler>();
         services.AddTransient<GetGuideHandler>();
         services.AddTransient<GetAcronymDefinitionsHandler>();
+        services.AddTransient<GetWatchlistHandler>();
+        services.AddTransient<SaveToWatchlistHandler>();
+        services.AddTransient<RemoveFromWatchlistHandler>();
+        services.AddTransient<RunTechnicalScanHandler>();
         return services;
     }
 }
