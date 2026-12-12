@@ -19,6 +19,11 @@ A modern Windows desktop application for screening, scoring, and analysing India
   - Growth, Profitability, Valuation, Balance Sheet, Cash Flow (`5Y CFO/PAT`), and Governance (`Promoter %` & `Pledge %`).
 - **Optional Company-Page Enrichment:** Automatically fetches `5Y CFO/PAT`, `Promoter Holding %`, `Pledged %`, `Latest Quarter PAT`, and Screener.in `Pros`/`Cons` for top-ranked stocks and re-ranks without dropping remaining rows.
 - **Interactive Column Tooltips:** Hover over any column header to view its plain-English definition loaded from `investing-acronyms-cheatsheet.md`.
+- **Technical Analysis Tab & Watchlist (Yahoo Finance + `ScottPlot.WPF`):**
+  - Save stocks from **Stock Screener** or **Stock Details** to your local Watchlist (`%LocalAppData%\FundamentalScreener\watchlist.json`), or analyze any ad-hoc NSE/BSE symbol.
+  - Fetch daily OHLCV history via Yahoo Finance Chart API (`.NS` with `.BO` fallback) with **6-hour local caching**.
+  - Evaluate **6 readymade strategies** on any selected stock (**Swing**: 20-EMA Pullback, Volatility Squeeze Breakout; **Short-Term**: Stage 2 Trend Template, 50-SMA Bounce + MACD; **Long-Term**: Quality + Stage 2 Hybrid, 200-SMA Reclaim) with a rule-by-rule checklist.
+  - Interactive **Candlestick + Moving Averages (`20 EMA`, `50 SMA`, `200 SMA`, Bollinger Bands, Stop/Target lines) + `RSI(14)` / `MACD` / `Volume` charts** and a **1% Risk Position Size Calculator**.
 - **Built-In Markdown Guides:** Dedicated left-panel tabs rendering Fundamental Analysis, Technical Analysis, and Acronyms Cheat Sheet guides natively in dark Fluent theme.
 - **CSV Export:** Export full ranked results with one click.
 
