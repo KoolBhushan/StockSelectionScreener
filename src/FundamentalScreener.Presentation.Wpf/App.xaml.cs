@@ -38,6 +38,7 @@ public partial class App : System.Windows.Application
                 services.AddSingleton<MainWindowViewModel>();
                 services.AddSingleton<ScreenerViewModel>();
                 services.AddSingleton<StockDetailViewModel>();
+                services.AddSingleton<TechnicalAnalysisViewModel>();
                 services.AddSingleton<FundamentalGuideViewModel>();
                 services.AddSingleton<TechnicalGuideViewModel>();
                 services.AddSingleton<AcronymsGuideViewModel>();
@@ -45,6 +46,7 @@ public partial class App : System.Windows.Application
                 services.AddSingleton<MainWindow>();
                 services.AddSingleton<ScreenerPage>();
                 services.AddSingleton<StockDetailPage>();
+                services.AddSingleton<TechnicalAnalysisPage>();
                 services.AddSingleton<SettingsPage>();
                 services.AddSingleton<FundamentalGuidePage>();
                 services.AddSingleton<TechnicalGuidePage>();

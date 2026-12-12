@@ -5,12 +5,25 @@
       Title="Stock Details">
     <ScrollViewer Padding="20,12,20,24">
         <StackPanel>
-            <ui:Button Content="Back to Stock List"
-                       Appearance="Secondary"
-                       Icon="{ui:SymbolIcon ArrowLeft24}"
-                       Click="BackButton_OnClick"
-                       HorizontalAlignment="Left"
-                       Margin="0,0,0,12" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <ui:Button Content="Back to Stock List"
+                           Appearance="Secondary"
+                           Icon="{ui:SymbolIcon ArrowLeft24}"
+                           Click="BackButton_OnClick"
+                           Margin="0,0,10,0" />
+
+                <ui:Button Content="Add to Watchlist"
+                           Appearance="Primary"
+                           Icon="{ui:SymbolIcon BookmarkAdd24}"
+                           Command="{Binding AddToWatchlistCommand}"
+                           Visibility="{Binding HasStock, Converter={StaticResource BoolToVisibility}}"
+                           Margin="0,0,12,0" />
+
+                <ui:TextBlock Text="{Binding WatchlistMessage}"
+                              VerticalAlignment="Center"
+                              Appearance="Secondary"
+                              Visibility="{Binding WatchlistMessage, Converter={StaticResource StringNotEmptyToVisibility}}" />
+            </StackPanel>
 
             <ui:InfoBar Title="No Stock Selected"
                         Severity="Informational"

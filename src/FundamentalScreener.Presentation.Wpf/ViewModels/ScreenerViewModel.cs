@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FundamentalScreener.Application.Features.Guides;
 using FundamentalScreener.Application.Features.Screening;
+using FundamentalScreener.Application.Features.Watchlist;
 using FundamentalScreener.Domain.Entities;
 using FundamentalScreener.Presentation.Services;
 using Microsoft.Extensions.Configuration;
@@ -21,6 +22,7 @@ public partial class ScreenerViewModel : ObservableObject
     private readonly RunScreenHandler _runScreenHandler;
     private readonly ExportReportHandler _exportReportHandler;
     private readonly GetAcronymDefinitionsHandler _getAcronymDefinitionsHandler;
+    private readonly SaveToWatchlistHandler _saveToWatchlistHandler;
     private readonly IFileSaveDialogService _fileSaveDialogService;
     private readonly StockDetailViewModel _detailViewModel;
     private readonly ILogger<ScreenerViewModel> _logger;
@@ -127,6 +129,7 @@ public partial class ScreenerViewModel : ObservableObject
         RunScreenHandler runScreenHandler,
         ExportReportHandler exportReportHandler,
         GetAcronymDefinitionsHandler getAcronymDefinitionsHandler,
+        SaveToWatchlistHandler saveToWatchlistHandler,
         IFileSaveDialogService fileSaveDialogService,
         StockDetailViewModel detailViewModel,
         IConfiguration configuration,
@@ -138,6 +141,7 @@ public partial class ScreenerViewModel : ObservableObject
         _runScreenHandler = runScreenHandler;
         _exportReportHandler = exportReportHandler;
         _getAcronymDefinitionsHandler = getAcronymDefinitionsHandler;
+        _saveToWatchlistHandler = saveToWatchlistHandler;
         _fileSaveDialogService = fileSaveDialogService;
         _detailViewModel = detailViewModel;
         _logger = logger;
@@ -343,6 +347,34 @@ public partial class ScreenerViewModel : ObservableObject
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddSelectedToWatchlistAsync(CancellationToken cancellationToken)
+    {
+        if (SelectedStock is null)
+        {
+            ErrorMessage = "Select a stock row first to add it to your watchlist.";
+            return;
+        }
+
+        ErrorMessage = null;
+        var result = await _saveToWatchlistHandler.HandleAsync(
+            new SaveToWatchlistCommand(
+                SelectedStock.Symbol,
+                SelectedStock.Name,
+                SelectedStock.CompositeScore,
+                SelectedStock.Grade),
+            cancellationToken);
+
+        if (result.IsSuccess)
+        {
+            SuccessMessage = $"Saved {SelectedStock.Name} ({SelectedStock.Symbol}) to Technical Analysis Watchlist.";
+        }
+        else
+        {
+            ErrorMessage = result.Errors.FirstOrDefault()?.Message ?? "Could not save to watchlist.";
         }
     }
 

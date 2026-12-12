@@ -5,7 +5,7 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>FundamentalScreener.Presentation</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.0.3</Version>
+    <Version>1.1.0</Version>
     <Authors>Bhushan Kamble</Authors>
     <Product>Indian Stock Fundamental Screener</Product>
   </PropertyGroup>
@@ -30,6 +30,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Markdig" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="ScottPlot.WPF" />
     <PackageReference Include="WPF-UI" />
   </ItemGroup>
   <ItemGroup>
