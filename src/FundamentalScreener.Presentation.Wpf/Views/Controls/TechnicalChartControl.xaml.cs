@@ -152,6 +152,7 @@ public partial class TechnicalChartControl : UserControl
         PricePlot.Plot.Axes.DateTimeTicksBottom();
         PricePlot.Plot.ShowLegend(Alignment.UpperLeft);
         PricePlot.Plot.Axes.AutoScale();
+        ApplyAxisTextColor(PricePlot.Plot);
 
         // 3. Lower Panel (RSI / MACD / Volume)
         var mode = LowerPanelSelector.SelectedIndex;
@@ -191,6 +192,8 @@ public partial class TechnicalChartControl : UserControl
             OscillatorPlot.Plot.Axes.DateTimeTicksBottom();
             OscillatorPlot.Plot.Axes.AutoScale();
         }
+
+        ApplyAxisTextColor(OscillatorPlot.Plot);
 
         PricePlot.Refresh();
         OscillatorPlot.Refresh();
@@ -243,9 +246,17 @@ public partial class TechnicalChartControl : UserControl
     {
         plot.FigureBackground.Color = Color.FromHex("#1B1E26");
         plot.DataBackground.Color = Color.FromHex("#14171D");
-        plot.Axes.Color(Color.FromHex("#CBD5E1"));
+        plot.Axes.Color(Color.FromHex("#F1F5F9"));
         plot.Grid.MajorLineColor = Color.FromHex("#262B36");
         plot.Legend.BackgroundColor = Color.FromHex("#1E222B");
-        plot.Legend.FontColor = Color.FromHex("#E2E8F0");
+        plot.Legend.FontColor = Color.FromHex("#F1F5F9");
+    }
+
+    private static void ApplyAxisTextColor(Plot plot)
+    {
+        var labelColor = Color.FromHex("#F1F5F9");
+        plot.Axes.Color(labelColor);
+        plot.Axes.Left.TickLabelStyle.ForeColor = labelColor;
+        plot.Axes.Bottom.TickLabelStyle.ForeColor = labelColor;
     }
 }

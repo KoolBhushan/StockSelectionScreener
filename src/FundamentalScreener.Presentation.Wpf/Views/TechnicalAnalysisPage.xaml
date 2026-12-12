@@ -236,11 +236,11 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
                                         <ui:TextBlock Text="Portfolio (₹)" Appearance="Secondary" FontTypography="Caption" />
-                                        <ui:NumberBox Value="{Binding PortfolioCapital, Mode=TwoWay}" Minimum="10000" SpinButtonPlacementMode="Hidden" />
+                                        <ui:TextBox Text="{Binding PortfolioCapitalText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="1000000" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
                                         <ui:TextBlock Text="Risk %" Appearance="Secondary" FontTypography="Caption" />
-                                        <ui:NumberBox Value="{Binding RiskPercent, Mode=TwoWay}" Minimum="0.2" Maximum="5.0" SmallChange="0.25" SpinButtonPlacementMode="Hidden" />
+                                        <ui:TextBox Text="{Binding RiskPercentText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="1.0" />
                                     </StackPanel>
                                 </Grid>
 

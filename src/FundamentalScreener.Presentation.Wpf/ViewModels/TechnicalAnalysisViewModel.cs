@@ -2,6 +2,7 @@
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FundamentalScreener.Application.Abstractions;
@@ -53,10 +54,10 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     private TechnicalStrategyEvaluation? activeEvaluation;
 
     [ObservableProperty]
-    private double portfolioCapital = 1_000_000d;
+    private string portfolioCapitalText = "1000000";
 
     [ObservableProperty]
-    private double riskPercent = 1.0d;
+    private string riskPercentText = "1.0";
 
     [ObservableProperty]
     private int recommendedShares;
@@ -115,8 +116,8 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
 
     partial void OnSelectedStockChanged(TechnicalResultDto? value) => RefreshActiveEvaluation();
     partial void OnSelectedStrategyChanged(TechnicalStrategyOption value) => RefreshActiveEvaluation();
-    partial void OnPortfolioCapitalChanged(double value) => RecalculatePositionSize();
-    partial void OnRiskPercentChanged(double value) => RecalculatePositionSize();
+    partial void OnPortfolioCapitalTextChanged(string value) => RecalculatePositionSize();
+    partial void OnRiskPercentTextChanged(string value) => RecalculatePositionSize();
 
     [RelayCommand]
     public async Task InitializeAsync(CancellationToken cancellationToken)
@@ -254,8 +255,10 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     {
         if (SelectedStock is null ||
             ActiveEvaluation?.SuggestedStopLoss is not { } stop ||
-            PortfolioCapital <= 0d ||
-            RiskPercent <= 0d)
+            !decimal.TryParse(PortfolioCapitalText?.Replace(",", string.Empty).Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var capital) ||
+            !decimal.TryParse(RiskPercentText?.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var riskPct) ||
+            capital <= 0m ||
+            riskPct <= 0m)
         {
             RecommendedShares = 0;
             CapitalRequired = 0m;
@@ -275,8 +278,6 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
             return;
         }
 
-        var capital = (decimal)PortfolioCapital;
-        var riskPct = (decimal)RiskPercent;
         var maxRiskAmount = capital * (riskPct / 100m);
         var shares = (int)Math.Floor(maxRiskAmount / riskPerShare);
         RecommendedShares = Math.Max(0, shares);
