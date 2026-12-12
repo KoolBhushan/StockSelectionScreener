@@ -100,12 +100,12 @@
         <!-- Split Workspace: Left = Watchlist Grid, Right = Chart + Indicators + Strategy Plan -->
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="430" />
+                <ColumnDefinition Width="220" />
                 <ColumnDefinition Width="12" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- Left: Watchlist Results -->
+            <!-- Left: Watchlist Results (Symbol & CMP only) -->
             <ui:Card Grid.Column="0" Padding="0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <ui:DataGrid ItemsSource="{Binding Results}"
                              SelectedItem="{Binding SelectedStock}"
@@ -117,17 +117,11 @@
                              VerticalAlignment="Stretch"
                              ScrollViewer.VerticalScrollBarVisibility="Auto"
                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                             ScrollViewer.CanContentScroll="True">
+                             ScrollViewer.CanContentScroll="True"
+                             MouseDoubleClick="WatchlistGrid_OnMouseDoubleClick">
                     <ui:DataGrid.Columns>
-                        <DataGridTextColumn Header="Symbol" Binding="{Binding Symbol}" Width="95" />
-                        <DataGridTextColumn Header="CMP (₹)" Binding="{Binding Indicators.LatestPrice, StringFormat=N1, TargetNullValue=NA}" Width="75" />
-                        <DataGridTextColumn Header="Stage" Binding="{Binding StageDisplay}" Width="115" />
-                        <DataGridTextColumn Binding="{Binding Indicators.Rsi14, StringFormat=F1, TargetNullValue=NA}" Width="65">
-                            <DataGridTextColumn.Header>
-                                <TextBlock Text="RSI" ToolTip="{Binding DataContext.RsiTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
-                            </DataGridTextColumn.Header>
-                        </DataGridTextColumn>
-                        <DataGridTextColumn Header="Signal" Binding="{Binding BestSignalSummary}" Width="165" />
+                        <DataGridTextColumn Header="Symbol" Binding="{Binding Symbol}" Width="*" />
+                        <DataGridTextColumn Header="CMP (₹)" Binding="{Binding Indicators.LatestPrice, StringFormat=N1, TargetNullValue=NA}" Width="85" />
                     </ui:DataGrid.Columns>
                 </ui:DataGrid>
             </ui:Card>
@@ -265,6 +259,32 @@
                             </StackPanel>
                         </ui:Card>
                     </Grid>
+
+                    <!-- Stock Stage, RSI & Best Signal Summary (Moved from Watchlist) -->
+                    <ui:Card Margin="0,10,0,0" Padding="14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="2*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <ui:TextBlock Text="Market Stage" Appearance="Secondary" FontTypography="Caption" />
+                                <ui:TextBlock Text="{Binding SelectedStock.StageDisplay, TargetNullValue=NA}" FontTypography="BodyStrong" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1">
+                                <ui:TextBlock Text="RSI (14)" Appearance="Secondary" FontTypography="Caption" ToolTip="{Binding RsiTooltip}" />
+                                <ui:TextBlock Text="{Binding SelectedStock.Indicators.Rsi14, StringFormat=F1, TargetNullValue=NA}" FontTypography="BodyStrong" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <ui:TextBlock Text="Best Signal Across All Strategies" Appearance="Secondary" FontTypography="Caption" />
+                                <ui:TextBlock Text="{Binding SelectedStock.BestSignalSummary, TargetNullValue=NA}" FontTypography="BodyStrong" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </ui:Card>
                 </StackPanel>
             </ScrollViewer>
         </Grid>

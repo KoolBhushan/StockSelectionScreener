@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FundamentalScreener.Application.Abstractions;
 using FundamentalScreener.Application.Features.Guides;
+using FundamentalScreener.Application.Features.Screening;
 using FundamentalScreener.Application.Features.Technicals;
 using FundamentalScreener.Application.Features.Watchlist;
 using FundamentalScreener.Domain.Enums;
@@ -23,6 +24,7 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     private readonly RemoveFromWatchlistHandler _removeFromWatchlistHandler;
     private readonly RunTechnicalScanHandler _runTechnicalScanHandler;
     private readonly GetAcronymDefinitionsHandler _getAcronymDefinitionsHandler;
+    private readonly StockDetailViewModel _detailViewModel;
     private readonly ILogger<TechnicalAnalysisViewModel> _logger;
 
     private IReadOnlyList<WatchlistItem> _watchlistItems = [];
@@ -103,15 +105,63 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
         RemoveFromWatchlistHandler removeFromWatchlistHandler,
         RunTechnicalScanHandler runTechnicalScanHandler,
         GetAcronymDefinitionsHandler getAcronymDefinitionsHandler,
+        StockDetailViewModel detailViewModel,
         ILogger<TechnicalAnalysisViewModel> logger)
     {
         _getWatchlistHandler = getWatchlistHandler;
         _removeFromWatchlistHandler = removeFromWatchlistHandler;
         _runTechnicalScanHandler = runTechnicalScanHandler;
         _getAcronymDefinitionsHandler = getAcronymDefinitionsHandler;
+        _detailViewModel = detailViewModel;
         _logger = logger;
 
         selectedStrategy = StrategyOptions[0];
+    }
+
+    public bool PrepareStockDetailsForSelected()
+    {
+        if (SelectedStock is null)
+            return false;
+
+        // Preserve existing Screener details if already loaded for the same symbol.
+        if (_detailViewModel.SelectedStock is { } existing &&
+            existing.Symbol.Equals(SelectedStock.Symbol, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        _detailViewModel.SelectedStock = new StockResultDto(
+            Rank: 0,
+            Symbol: SelectedStock.Symbol,
+            Name: SelectedStock.Name,
+            CompanyUrl: $"https://www.screener.in/company/{SelectedStock.Symbol}/",
+            CompositeScore: SelectedStock.FundamentalScore ?? 0m,
+            Grade: SelectedStock.FundamentalGrade ?? "NA",
+            GrowthScore: 0m,
+            ProfitabilityScore: 0m,
+            ValuationScore: 0m,
+            BalanceSheetScore: 0m,
+            CashFlowScore: 0m,
+            GovernanceScore: 0m,
+            CurrentPrice: SelectedStock.Indicators.LatestPrice,
+            MarketCapCr: null,
+            PriceToEarnings: null,
+            PriceToBook: null,
+            DividendYieldPct: null,
+            ReturnOnEquityPct: null,
+            ReturnOnCapitalEmployedPct: null,
+            SalesGrowth5YrPct: null,
+            ProfitGrowth5YrPct: null,
+            DebtCr: null,
+            CfoToPat5Yr: null,
+            PromoterHoldingPct: null,
+            PledgedPct: null,
+            LatestQuarterPatCr: null,
+            IsEnriched: false,
+            Pros: [],
+            Cons: []);
+
+        return true;
     }
 
     partial void OnSelectedStockChanged(TechnicalResultDto? value) => RefreshActiveEvaluation();
