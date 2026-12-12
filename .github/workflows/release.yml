@@ -70,10 +70,19 @@ jobs:
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) {
-            choco install innosetup -y
+            choco install innosetup -y --no-progress
             $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           }
-          & $iscc "/DAppVersion=${{ steps.version.outputs.version }}" "/DPublishDir=..\publish\win-x64" "/DOutputDir=..\dist" installer/FundamentalScreener.iss
+          if (-not (Test-Path $iscc)) {
+            throw "Inno Setup ISCC.exe not found at $iscc"
+          }
+          $pubDir = Join-Path "${{ github.workspace }}" "publish\win-x64"
+          $outDir = Join-Path "${{ github.workspace }}" "dist"
+          & $iscc "/DAppVersion=${{ steps.version.outputs.version }}" "/DPublishDir=$pubDir" "/DOutputDir=$outDir" installer/FundamentalScreener.iss
+          if ($LASTEXITCODE -ne 0) {
+            throw "ISCC.exe failed with exit code $LASTEXITCODE"
+          }
+          Get-ChildItem $outDir | Select-Object Name, Length
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -81,6 +90,7 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           name: "FundamentalScreener ${{ steps.version.outputs.tag }}"
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
             dist/FundamentalScreener-Setup-${{ steps.version.outputs.tag }}.exe
             dist/FundamentalScreener-win-x64-${{ steps.version.outputs.tag }}.zip
