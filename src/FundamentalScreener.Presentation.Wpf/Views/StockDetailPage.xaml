@@ -1,0 +1,157 @@
+<Page x:Class="FundamentalScreener.Presentation.Views.StockDetailPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Stock Details">
+    <ScrollViewer Padding="20,12,20,24">
+        <StackPanel>
+            <ui:InfoBar Title="No Stock Selected"
+                        Severity="Informational"
+                        Message="Select a stock in the Stock Screener tab and click View Details (or double-click a row)."
+                        IsOpen="True"
+                        IsClosable="False"
+                        Visibility="{Binding HasStock, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+
+            <StackPanel Visibility="{Binding HasStock, Converter={StaticResource BoolToVisibility}}">
+                <!-- Header Card -->
+                <ui:Card Margin="0,0,0,14" Padding="18">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <ui:TextBlock Text="{Binding SelectedStock.Name}" FontTypography="Title" />
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <ui:TextBlock Text="{Binding SelectedStock.Symbol}" Appearance="Secondary" Margin="0,0,16,0" />
+                                <ui:TextBlock Text="{Binding SelectedStock.CurrentPrice, StringFormat='CMP: ₹{0:N1}'}" Margin="0,0,16,0" />
+                                <ui:TextBlock Text="{Binding SelectedStock.MarketCapCr, StringFormat='MCap: ₹{0:N0} Cr'}" Appearance="Secondary" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <ui:TextBlock Text="{Binding SelectedStock.Grade}" FontTypography="TitleLarge" HorizontalAlignment="Right" />
+                            <ui:TextBlock Text="{Binding SelectedStock.CompositeScore, StringFormat='Score: {0:F1} / 100'}" Appearance="Secondary" />
+                        </StackPanel>
+                    </Grid>
+                </ui:Card>
+
+                <!-- 6-Dimension Score Breakdown -->
+                <ui:TextBlock Text="Fundamental Score Breakdown" FontTypography="Subtitle" Margin="0,0,0,8" />
+                <UniformGrid Columns="3" Margin="0,0,0,16">
+                    <ui:Card Margin="0,0,8,8" Padding="14">
+                        <StackPanel>
+                            <ui:TextBlock Text="Growth" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.GrowthScore, StringFormat=F1}" FontTypography="Title" />
+                        </StackPanel>
+                    </ui:Card>
+                    <ui:Card Margin="0,0,8,8" Padding="14">
+                        <StackPanel>
+                            <ui:TextBlock Text="Profitability" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.ProfitabilityScore, StringFormat=F1}" FontTypography="Title" />
+                        </StackPanel>
+                    </ui:Card>
+                    <ui:Card Margin="0,0,0,8" Padding="14">
+                        <StackPanel>
+                            <ui:TextBlock Text="Valuation" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.ValuationScore, StringFormat=F1}" FontTypography="Title" />
+                        </StackPanel>
+                    </ui:Card>
+                    <ui:Card Margin="0,0,8,0" Padding="14">
+                        <StackPanel>
+                            <ui:TextBlock Text="Balance Sheet" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.BalanceSheetScore, StringFormat=F1}" FontTypography="Title" />
+                        </StackPanel>
+                    </ui:Card>
+                    <ui:Card Margin="0,0,8,0" Padding="14">
+                        <StackPanel>
+                            <ui:TextBlock Text="Cash Flow (CFO/PAT)" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.CashFlowScore, StringFormat=F1}" FontTypography="Title" />
+                        </StackPanel>
+                    </ui:Card>
+                    <ui:Card Margin="0,0,0,0" Padding="14">
+                        <StackPanel>
+                            <ui:TextBlock Text="Governance" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.GovernanceScore, StringFormat=F1}" FontTypography="Title" />
+                        </StackPanel>
+                    </ui:Card>
+                </UniformGrid>
+
+                <!-- Key Ratios -->
+                <ui:TextBlock Text="Key Financial Metrics" FontTypography="Subtitle" Margin="0,0,0,8" />
+                <ui:Card Margin="0,0,0,16" Padding="16">
+                    <UniformGrid Columns="4">
+                        <StackPanel Margin="0,0,0,10">
+                            <ui:TextBlock Text="P/E Ratio" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.PriceToEarnings, StringFormat=F1, TargetNullValue=-}" FontTypography="BodyStrong" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <ui:TextBlock Text="Price / Book" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.PriceToBook, StringFormat=F2, TargetNullValue=-}" FontTypography="BodyStrong" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <ui:TextBlock Text="ROCE %" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.ReturnOnCapitalEmployedPct, StringFormat=F1, TargetNullValue=-}" FontTypography="BodyStrong" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <ui:TextBlock Text="Dividend Yield %" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.DividendYieldPct, StringFormat=F2, TargetNullValue=-}" FontTypography="BodyStrong" />
+                        </StackPanel>
+                        <StackPanel>
+                            <ui:TextBlock Text="5Y Sales CAGR %" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.SalesGrowth5YrPct, StringFormat=F1, TargetNullValue=-}" FontTypography="BodyStrong" />
+                        </StackPanel>
+                        <StackPanel>
+                            <ui:TextBlock Text="5Y Profit CAGR %" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.ProfitGrowth5YrPct, StringFormat=F1, TargetNullValue=-}" FontTypography="BodyStrong" />
+                        </StackPanel>
+                        <StackPanel>
+                            <ui:TextBlock Text="5Y CFO / PAT" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.CfoToPat5Yr, StringFormat=F2, TargetNullValue=Run with Enrich}" FontTypography="BodyStrong" />
+                        </StackPanel>
+                        <StackPanel>
+                            <ui:TextBlock Text="Promoter Holding %" Appearance="Secondary" />
+                            <ui:TextBlock Text="{Binding SelectedStock.PromoterHoldingPct, StringFormat=F2, TargetNullValue=Run with Enrich}" FontTypography="BodyStrong" />
+                        </StackPanel>
+                    </UniformGrid>
+                </ui:Card>
+
+                <!-- Pros & Cons -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <ui:Card Grid.Column="0" Padding="14">
+                        <StackPanel>
+                            <ui:TextBlock Text="Screener.in Pros" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding SelectedStock.Pros}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <ui:TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ui:Card>
+
+                    <ui:Card Grid.Column="2" Padding="14">
+                        <StackPanel>
+                            <ui:TextBlock Text="Screener.in Cons" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding SelectedStock.Cons}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <ui:TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ui:Card>
+                </Grid>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

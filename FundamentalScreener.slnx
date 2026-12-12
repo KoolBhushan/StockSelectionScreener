@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FundamentalScreener.Domain/FundamentalScreener.Domain.csproj" />
+    <Project Path="src/FundamentalScreener.Application/FundamentalScreener.Application.csproj" />
+    <Project Path="src/FundamentalScreener.Infrastructure/FundamentalScreener.Infrastructure.csproj" />
+    <Project Path="src/FundamentalScreener.Presentation.Wpf/FundamentalScreener.Presentation.Wpf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FundamentalScreener.Domain.Tests/FundamentalScreener.Domain.Tests.csproj" />
+    <Project Path="tests/FundamentalScreener.Application.Tests/FundamentalScreener.Application.Tests.csproj" />
+  </Folder>
+</Solution>

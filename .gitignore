@@ -1,0 +1,39 @@
+# Build & installer outputs
+[Dd]ebug/
+[Rr]elease/
+publish/
+dist/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Test & coverage results
+TestResults/
+coverage*/
+*.trx
+*.coverage
+*.coveragexml
+
+# Secrets & local overrides
+.env
+appsettings.Development.json
+appsettings.Local.json
+
+# OS files
+Thumbs.db
+.DS_Store

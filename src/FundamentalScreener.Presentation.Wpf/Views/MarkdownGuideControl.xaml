@@ -1,0 +1,43 @@
+<UserControl x:Class="FundamentalScreener.Presentation.Views.MarkdownGuideControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Grid Margin="20,12,20,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:InfoBar Grid.Row="0"
+                    Title="Error"
+                    Severity="Error"
+                    Message="{Binding ErrorMessage}"
+                    IsOpen="True"
+                    IsClosable="False"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyToVisibility}}"
+                    Margin="0,0,0,10" />
+
+        <ui:Card Grid.Row="1"
+                 Padding="12"
+                 VerticalAlignment="Stretch"
+                 VerticalContentAlignment="Stretch">
+            <Grid>
+                <RichTextBox x:Name="MarkdownViewer"
+                             IsReadOnly="True"
+                             IsDocumentEnabled="True"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             ScrollViewer.CanContentScroll="False" />
+
+                <ui:ProgressRing IsIndeterminate="True"
+                                 Width="32"
+                                 Height="32"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
+            </Grid>
+        </ui:Card>
+    </Grid>
+</UserControl>

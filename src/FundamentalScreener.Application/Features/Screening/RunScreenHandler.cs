@@ -1,0 +1,130 @@
+﻿// Copyright (c) 2026 Bhushan Kamble
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+
+using FundamentalScreener.Application.Abstractions;
+using FundamentalScreener.Application.Common;
+using FundamentalScreener.Domain.Entities;
+using FundamentalScreener.Domain.Enums;
+using FundamentalScreener.Domain.Services;
+
+namespace FundamentalScreener.Application.Features.Screening;
+
+public sealed class RunScreenHandler(
+    IScreenerDataSource dataSource,
+    FundamentalScoringService scoringService)
+{
+    public async Task<Result<IReadOnlyList<StockResultDto>>> HandleAsync(
+        RunScreenQuery query,
+        IProgress<string>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(query.Query))
+        {
+            return Result<IReadOnlyList<StockResultDto>>.Failure(
+                new Error("Screen.QueryRequired", "Please provide a screening query."));
+        }
+
+        if (query.MaxStocks <= 0)
+        {
+            return Result<IReadOnlyList<StockResultDto>>.Failure(
+                new Error("Screen.InvalidMaxStocks", "Max stocks must be greater than zero."));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Username) && !string.IsNullOrWhiteSpace(query.Password))
+        {
+            progress?.Report("Signing in to Screener.in...");
+            var loggedIn = await dataSource.LoginAsync(query.Username, query.Password, cancellationToken);
+            if (!loggedIn)
+            {
+                return Result<IReadOnlyList<StockResultDto>>.Failure(
+                    new Error("Screen.AuthenticationFailed", "Screener.in login failed. Check your username and password."));
+            }
+        }
+
+        progress?.Report("Running fundamental screen query...");
+        var stocks = (await dataSource.RunScreenAsync(query.Query, query.MaxStocks, cancellationToken)).ToList();
+
+        if (stocks.Count == 0)
+        {
+            return Result<IReadOnlyList<StockResultDto>>.Failure(
+                new Error("Screen.NoResults", "No stocks matched the query (or authentication is required)."));
+        }
+
+        foreach (var stock in stocks)
+        {
+            stock.ApplyScore(scoringService.Score(stock.Metrics, query.Weights));
+        }
+
+        stocks = [.. stocks.OrderByDescending(s => s.Score!.CompositeScore)];
+
+        if (query.EnrichTopStocks && query.TopNToEnrich > 0)
+        {
+            var countToEnrich = Math.Min(query.TopNToEnrich, stocks.Count);
+            for (var i = 0; i < countToEnrich; i++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var stock = stocks[i];
+                progress?.Report($"Enriching {i + 1}/{countToEnrich}: {stock.Name} ({stock.Symbol})...");
+
+                var enrichment = await dataSource.GetCompanyEnrichmentAsync(stock.Symbol, cancellationToken);
+                if (enrichment is not null)
+                {
+                    stock.ApplyEnrichment(
+                        enrichment.CfoToPat5Yr,
+                        enrichment.PromoterHoldingPct,
+                        enrichment.PledgedPct,
+                        enrichment.LatestQuarterPatCr,
+                        enrichment.Pros,
+                        enrichment.Cons);
+
+                    stock.ApplyScore(scoringService.Score(stock.Metrics, query.Weights));
+                }
+            }
+
+            stocks = [.. stocks.OrderByDescending(s => s.Score!.CompositeScore)];
+        }
+
+        var dtos = stocks
+            .Select((stock, index) => MapToDto(index + 1, stock))
+            .ToList()
+            .AsReadOnly();
+
+        return Result<IReadOnlyList<StockResultDto>>.Success(dtos);
+    }
+
+    private static StockResultDto MapToDto(int rank, StockAnalysis stock)
+    {
+        var s = stock.Score!;
+        var m = stock.Metrics;
+        return new StockResultDto(
+            Rank: rank,
+            Symbol: stock.Symbol,
+            Name: stock.Name,
+            CompanyUrl: stock.CompanyUrl,
+            CompositeScore: s.CompositeScore,
+            Grade: s.Grade.ToDisplayString(),
+            GrowthScore: s.GrowthScore,
+            ProfitabilityScore: s.ProfitabilityScore,
+            ValuationScore: s.ValuationScore,
+            BalanceSheetScore: s.BalanceSheetScore,
+            CashFlowScore: s.CashFlowScore,
+            GovernanceScore: s.GovernanceScore,
+            CurrentPrice: m.CurrentPrice,
+            MarketCapCr: m.MarketCapCr,
+            PriceToEarnings: m.PriceToEarnings,
+            PriceToBook: m.PriceToBook,
+            DividendYieldPct: m.DividendYieldPct,
+            ReturnOnEquityPct: m.ReturnOnEquityPct,
+            ReturnOnCapitalEmployedPct: m.ReturnOnCapitalEmployedPct,
+            SalesGrowth5YrPct: m.SalesGrowth5YrPct,
+            ProfitGrowth5YrPct: m.ProfitGrowth5YrPct,
+            DebtCr: m.DebtCr,
+            CfoToPat5Yr: m.CfoToPat5Yr,
+            PromoterHoldingPct: m.PromoterHoldingPct,
+            PledgedPct: m.PledgedPct,
+            LatestQuarterPatCr: m.LatestQuarterPatCr,
+            IsEnriched: stock.IsEnriched,
+            Pros: stock.Pros,
+            Cons: stock.Cons);
+    }
+}
