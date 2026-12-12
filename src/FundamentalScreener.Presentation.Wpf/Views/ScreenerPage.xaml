@@ -261,65 +261,65 @@
                     </Style>
                 </ui:DataGrid.RowStyle>
                 <ui:DataGrid.Columns>
-                    <DataGridTextColumn Header="#" Binding="{Binding Rank}" Width="50" />
-                    <DataGridTextColumn Header="Company" Binding="{Binding Name}" Width="175" />
-                    <DataGridTextColumn Header="Symbol" Binding="{Binding Symbol}" Width="110" />
-                    <DataGridTextColumn Binding="{Binding CompositeScore, StringFormat=F1}" Width="75">
+                    <DataGridTextColumn Header="#" Binding="{Binding Rank}" Width="Auto" MinWidth="50" />
+                    <DataGridTextColumn Header="Company" Binding="{Binding Name}" Width="180" MinWidth="150" />
+                    <DataGridTextColumn Header="Symbol" Binding="{Binding Symbol}" Width="Auto" MinWidth="115" />
+                    <DataGridTextColumn Binding="{Binding CompositeScore, StringFormat=F1}" Width="Auto" MinWidth="80">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="Score" ToolTip="{Binding DataContext.ScoreTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding Grade}" Width="65">
+                    <DataGridTextColumn Binding="{Binding Grade}" Width="Auto" MinWidth="78">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="Grade" ToolTip="{Binding DataContext.GradeTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding CurrentPrice, StringFormat=N1, TargetNullValue=NA}" Width="90">
+                    <DataGridTextColumn Binding="{Binding CurrentPrice, StringFormat=N1, TargetNullValue=NA}" Width="Auto" MinWidth="95">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="CMP (₹)" ToolTip="{Binding DataContext.CmpTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding MarketCapCr, StringFormat=N0, TargetNullValue=NA}" Width="105">
+                    <DataGridTextColumn Binding="{Binding MarketCapCr, StringFormat=N0, TargetNullValue=NA}" Width="Auto" MinWidth="110">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="MCap (Cr)" ToolTip="{Binding DataContext.MarketCapTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding PriceToEarnings, StringFormat=F1, TargetNullValue=NA}" Width="70">
+                    <DataGridTextColumn Binding="{Binding PriceToEarnings, StringFormat=F1, TargetNullValue=NA}" Width="Auto" MinWidth="72">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="P/E" ToolTip="{Binding DataContext.PeTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding ReturnOnCapitalEmployedPct, StringFormat=F1, TargetNullValue=NA}" Width="80">
+                    <DataGridTextColumn Binding="{Binding ReturnOnCapitalEmployedPct, StringFormat=F1, TargetNullValue=NA}" Width="Auto" MinWidth="92">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="ROCE %" ToolTip="{Binding DataContext.RoceTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding SalesGrowth5YrPct, StringFormat=F1, TargetNullValue=NA}" Width="95">
+                    <DataGridTextColumn Binding="{Binding SalesGrowth5YrPct, StringFormat=F1, TargetNullValue=NA}" Width="Auto" MinWidth="110">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="5Y Sales %" ToolTip="{Binding DataContext.SalesGrowthTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding ProfitGrowth5YrPct, StringFormat=F1, TargetNullValue=NA}" Width="95">
+                    <DataGridTextColumn Binding="{Binding ProfitGrowth5YrPct, StringFormat=F1, TargetNullValue=NA}" Width="Auto" MinWidth="112">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="5Y Profit %" ToolTip="{Binding DataContext.ProfitGrowthTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding DebtCr, StringFormat=N1, TargetNullValue=NA}" Width="90">
+                    <DataGridTextColumn Binding="{Binding DebtCr, StringFormat=N1, TargetNullValue=NA}" Width="Auto" MinWidth="100">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="Debt (Cr)" ToolTip="{Binding DataContext.DebtTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding CfoToPat5Yr, StringFormat=F2, TargetNullValue=NA}" Width="90">
+                    <DataGridTextColumn Binding="{Binding CfoToPat5Yr, StringFormat=F2, TargetNullValue=NA}" Width="Auto" MinWidth="98">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="CFO/PAT" ToolTip="{Binding DataContext.CfoPatTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding PromoterHoldingPct, StringFormat=F1, TargetNullValue=NA}" Width="100">
+                    <DataGridTextColumn Binding="{Binding PromoterHoldingPct, StringFormat=F1, TargetNullValue=NA}" Width="Auto" MinWidth="115">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="Promoter %" ToolTip="{Binding DataContext.PromoterTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding LatestQuarterPatCr, StringFormat=N0, TargetNullValue=NA}" Width="105">
+                    <DataGridTextColumn Binding="{Binding LatestQuarterPatCr, StringFormat=N0, TargetNullValue=NA}" Width="Auto" MinWidth="115">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="Qtr PAT (Cr)" ToolTip="{Binding DataContext.QtrPatTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
