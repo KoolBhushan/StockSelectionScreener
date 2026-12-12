@@ -4,13 +4,19 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FundamentalScreener.Application.Features.Screening;
+using FundamentalScreener.Application.Features.Watchlist;
 
 namespace FundamentalScreener.Presentation.ViewModels;
 
-public partial class StockDetailViewModel(GetCompanyOverviewHandler getCompanyOverviewHandler) : ObservableObject
+public partial class StockDetailViewModel(
+    GetCompanyOverviewHandler getCompanyOverviewHandler,
+    SaveToWatchlistHandler saveToWatchlistHandler) : ObservableObject
 {
     [ObservableProperty]
     private StockResultDto? selectedStock;
+
+    [ObservableProperty]
+    private string? watchlistMessage;
 
     [ObservableProperty]
     private string? aboutText;
@@ -46,6 +52,26 @@ public partial class StockDetailViewModel(GetCompanyOverviewHandler getCompanyOv
         SectorText = value.Sector;
         ProsList = value.Pros;
         ConsList = value.Cons;
+        WatchlistMessage = null;
+    }
+
+    [RelayCommand]
+    private async Task AddToWatchlistAsync(CancellationToken cancellationToken)
+    {
+        if (SelectedStock is null)
+            return;
+
+        var result = await saveToWatchlistHandler.HandleAsync(
+            new SaveToWatchlistCommand(
+                SelectedStock.Symbol,
+                SelectedStock.Name,
+                SelectedStock.CompositeScore,
+                SelectedStock.Grade),
+            cancellationToken);
+
+        WatchlistMessage = result.IsSuccess
+            ? $"Saved {SelectedStock.Name} ({SelectedStock.Symbol}) to Watchlist."
+            : result.Errors.FirstOrDefault()?.Message;
     }
 
     [RelayCommand]

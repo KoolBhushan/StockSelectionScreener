@@ -47,6 +47,12 @@
                         <ui:SymbolIcon Symbol="BuildingBank24" />
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="Technical Analysis"
+                                       TargetPageType="{x:Type views:TechnicalAnalysisPage}">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Symbol="DataTrending24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
                 <ui:NavigationViewItem Content="Fundamental Guide"
                                        TargetPageType="{x:Type views:FundamentalGuidePage}">
                     <ui:NavigationViewItem.Icon>

@@ -1,0 +1,49 @@
+<UserControl x:Class="FundamentalScreener.Presentation.Views.Controls.TechnicalChartControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:scott="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF">
+    <ui:Card Padding="12">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="280" />
+                <RowDefinition Height="140" />
+            </Grid.RowDefinitions>
+
+            <!-- Chart Controls Toolbar -->
+            <WrapPanel Grid.Row="0" Margin="0,0,0,8" Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Margin="0,0,16,4">
+                    <ui:Button Content="1M" Padding="8,4" Margin="0,0,4,0" Click="RangeButton_OnClick" Tag="22" />
+                    <ui:Button Content="3M" Padding="8,4" Margin="0,0,4,0" Click="RangeButton_OnClick" Tag="63" />
+                    <ui:Button Content="6M" Padding="8,4" Margin="0,0,4,0" Click="RangeButton_OnClick" Tag="126" />
+                    <ui:Button Content="1Y" Padding="8,4" Margin="0,0,4,0" Click="RangeButton_OnClick" Tag="252" />
+                    <ui:Button Content="2Y" Padding="8,4" Click="RangeButton_OnClick" Tag="520" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,4">
+                    <CheckBox x:Name="ShowEma20Box" Content="20 EMA" IsChecked="True" Checked="OverlayChanged" Unchecked="OverlayChanged" Margin="0,0,8,0" />
+                    <CheckBox x:Name="ShowSma50Box" Content="50 SMA" IsChecked="True" Checked="OverlayChanged" Unchecked="OverlayChanged" Margin="0,0,8,0" />
+                    <CheckBox x:Name="ShowSma200Box" Content="200 SMA" IsChecked="True" Checked="OverlayChanged" Unchecked="OverlayChanged" Margin="0,0,8,0" />
+                    <CheckBox x:Name="ShowBbBox" Content="Bollinger" IsChecked="False" Checked="OverlayChanged" Unchecked="OverlayChanged" Margin="0,0,8,0" />
+                    <CheckBox x:Name="ShowLevelsBox" Content="Stop / Targets" IsChecked="True" Checked="OverlayChanged" Unchecked="OverlayChanged" />
+                </StackPanel>
+
+                <ComboBox x:Name="LowerPanelSelector"
+                          Width="130"
+                          SelectedIndex="0"
+                          SelectionChanged="LowerPanelSelector_OnSelectionChanged">
+                    <ComboBoxItem Content="RSI (14)" />
+                    <ComboBoxItem Content="MACD (12,26,9)" />
+                    <ComboBoxItem Content="Volume" />
+                </ComboBox>
+            </WrapPanel>
+
+            <!-- Top Plot: Price Candlesticks + Moving Averages + Stop/Targets -->
+            <scott:WpfPlot x:Name="PricePlot" Grid.Row="1" Margin="0,0,0,6" />
+
+            <!-- Bottom Plot: RSI / MACD / Volume -->
+            <scott:WpfPlot x:Name="OscillatorPlot" Grid.Row="2" />
+        </Grid>
+    </ui:Card>
+</UserControl>

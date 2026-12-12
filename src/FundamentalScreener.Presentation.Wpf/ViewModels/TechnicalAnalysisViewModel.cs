@@ -1,0 +1,294 @@
+// Copyright (c) 2026 Bhushan Kamble
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using FundamentalScreener.Application.Abstractions;
+using FundamentalScreener.Application.Features.Guides;
+using FundamentalScreener.Application.Features.Technicals;
+using FundamentalScreener.Application.Features.Watchlist;
+using FundamentalScreener.Domain.Enums;
+using FundamentalScreener.Domain.ValueObjects;
+using Microsoft.Extensions.Logging;
+
+namespace FundamentalScreener.Presentation.ViewModels;
+
+public sealed record TechnicalStrategyOption(TechnicalStrategyType Type, string DisplayName, TradingHorizon Horizon);
+
+public partial class TechnicalAnalysisViewModel : ObservableObject
+{
+    private readonly GetWatchlistHandler _getWatchlistHandler;
+    private readonly RemoveFromWatchlistHandler _removeFromWatchlistHandler;
+    private readonly RunTechnicalScanHandler _runTechnicalScanHandler;
+    private readonly GetAcronymDefinitionsHandler _getAcronymDefinitionsHandler;
+    private readonly ILogger<TechnicalAnalysisViewModel> _logger;
+
+    private IReadOnlyList<WatchlistItem> _watchlistItems = [];
+    private bool _tooltipsLoaded;
+
+    public IReadOnlyList<TechnicalStrategyOption> StrategyOptions { get; } =
+    [
+        new(TechnicalStrategyType.SwingEmaPullback, "Swing: 20-EMA Pullback", TradingHorizon.Swing),
+        new(TechnicalStrategyType.SwingVolatilitySqueeze, "Swing: Volatility Squeeze Breakout", TradingHorizon.Swing),
+        new(TechnicalStrategyType.ShortTermStage2Trend, "Short-Term: Stage 2 Trend Template", TradingHorizon.ShortTerm),
+        new(TechnicalStrategyType.ShortTermSma50MacdBounce, "Short-Term: 50-SMA Bounce + MACD", TradingHorizon.ShortTerm),
+        new(TechnicalStrategyType.LongTermQualityStage2, "Long-Term: Quality + Stage 2 Hybrid", TradingHorizon.LongTerm),
+        new(TechnicalStrategyType.LongTermSma200Reclaim, "Long-Term: 200-SMA Reclaim", TradingHorizon.LongTerm)
+    ];
+
+    [ObservableProperty]
+    private TechnicalStrategyOption selectedStrategy;
+
+    [ObservableProperty]
+    private string adHocSymbol = string.Empty;
+
+    [ObservableProperty]
+    private ObservableCollection<TechnicalResultDto> results = [];
+
+    [ObservableProperty]
+    private TechnicalResultDto? selectedStock;
+
+    [ObservableProperty]
+    private TechnicalStrategyEvaluation? activeEvaluation;
+
+    [ObservableProperty]
+    private decimal portfolioCapital = 1_000_000m;
+
+    [ObservableProperty]
+    private decimal riskPercent = 1.0m;
+
+    [ObservableProperty]
+    private int recommendedShares;
+
+    [ObservableProperty]
+    private decimal capitalRequired;
+
+    [ObservableProperty]
+    private decimal portfolioAllocationPct;
+
+    [ObservableProperty]
+    private bool isBusy;
+
+    [ObservableProperty]
+    private string statusMessage = "Save stocks from Stock Screener or enter an NSE/BSE symbol to analyze.";
+
+    [ObservableProperty]
+    private string? errorMessage;
+
+    [ObservableProperty]
+    private string rsiTooltip = "Relative Strength Index (14)";
+
+    [ObservableProperty]
+    private string macdTooltip = "Moving Average Convergence Divergence";
+
+    [ObservableProperty]
+    private string atrTooltip = "Average True Range (14)";
+
+    [ObservableProperty]
+    private string emaTooltip = "Exponential Moving Average (20)";
+
+    [ObservableProperty]
+    private string smaTooltip = "Simple Moving Average (50 / 200)";
+
+    public TechnicalAnalysisViewModel(
+        GetWatchlistHandler getWatchlistHandler,
+        RemoveFromWatchlistHandler removeFromWatchlistHandler,
+        RunTechnicalScanHandler runTechnicalScanHandler,
+        GetAcronymDefinitionsHandler getAcronymDefinitionsHandler,
+        ILogger<TechnicalAnalysisViewModel> logger)
+    {
+        _getWatchlistHandler = getWatchlistHandler;
+        _removeFromWatchlistHandler = removeFromWatchlistHandler;
+        _runTechnicalScanHandler = runTechnicalScanHandler;
+        _getAcronymDefinitionsHandler = getAcronymDefinitionsHandler;
+        _logger = logger;
+
+        selectedStrategy = StrategyOptions[0];
+    }
+
+    partial void OnSelectedStockChanged(TechnicalResultDto? value) => RefreshActiveEvaluation();
+    partial void OnSelectedStrategyChanged(TechnicalStrategyOption value) => RefreshActiveEvaluation();
+    partial void OnPortfolioCapitalChanged(decimal value) => RecalculatePositionSize();
+    partial void OnRiskPercentChanged(decimal value) => RecalculatePositionSize();
+
+    [RelayCommand]
+    public async Task InitializeAsync(CancellationToken cancellationToken)
+    {
+        await LoadTooltipsAsync(cancellationToken);
+        _watchlistItems = await _getWatchlistHandler.HandleAsync(cancellationToken);
+
+        if (_watchlistItems.Count > 0 && Results.Count == 0 && !IsBusy)
+        {
+            await ExecuteScanAsync(_watchlistItems, bypassCache: false, cancellationToken);
+        }
+        else if (_watchlistItems.Count == 0)
+        {
+            StatusMessage = "Watchlist is empty. Save stocks from Stock Screener or enter a symbol above.";
+        }
+    }
+
+    [RelayCommand(IncludeCancelCommand = true)]
+    private async Task ScanWatchlistAsync(CancellationToken cancellationToken)
+    {
+        _watchlistItems = await _getWatchlistHandler.HandleAsync(cancellationToken);
+        await ExecuteScanAsync(_watchlistItems, bypassCache: false, cancellationToken);
+    }
+
+    [RelayCommand]
+    private async Task RefreshScanAsync(CancellationToken cancellationToken)
+    {
+        _watchlistItems = await _getWatchlistHandler.HandleAsync(cancellationToken);
+        if (_watchlistItems.Count == 0 && SelectedStock is not null)
+        {
+            var adHoc = new WatchlistItem(SelectedStock.Symbol, SelectedStock.Name, SelectedStock.FundamentalScore, SelectedStock.FundamentalGrade, DateTimeOffset.UtcNow);
+            await ExecuteScanAsync([adHoc], bypassCache: true, cancellationToken);
+            return;
+        }
+
+        await ExecuteScanAsync(_watchlistItems, bypassCache: true, cancellationToken);
+    }
+
+    [RelayCommand]
+    private async Task AnalyzeAdHocSymbolAsync(CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(AdHocSymbol))
+        {
+            ErrorMessage = "Enter a valid NSE/BSE symbol (e.g. TCS, IRCTC, BEL).";
+            return;
+        }
+
+        var sym = AdHocSymbol.Trim().ToUpperInvariant();
+        var item = new WatchlistItem(sym, sym, null, null, DateTimeOffset.UtcNow);
+        await ExecuteScanAsync([item], bypassCache: false, cancellationToken);
+    }
+
+    [RelayCommand]
+    private async Task RemoveSelectedFromWatchlistAsync(CancellationToken cancellationToken)
+    {
+        if (SelectedStock is null)
+            return;
+
+        var symbol = SelectedStock.Symbol;
+        var res = await _removeFromWatchlistHandler.HandleAsync(new RemoveFromWatchlistCommand(symbol), cancellationToken);
+        if (res.IsSuccess && res.Value is not null)
+        {
+            _watchlistItems = res.Value;
+            var toRemove = Results.FirstOrDefault(r => r.Symbol.Equals(symbol, StringComparison.OrdinalIgnoreCase));
+            if (toRemove is not null)
+            {
+                Results.Remove(toRemove);
+                SelectedStock = Results.FirstOrDefault();
+            }
+            StatusMessage = $"Removed {symbol} from watchlist.";
+        }
+    }
+
+    private async Task ExecuteScanAsync(
+        IReadOnlyList<WatchlistItem> targets,
+        bool bypassCache,
+        CancellationToken cancellationToken)
+    {
+        if (IsBusy)
+            return;
+
+        try
+        {
+            IsBusy = true;
+            ErrorMessage = null;
+
+            var progress = new Progress<string>(msg => StatusMessage = msg);
+            var result = await _runTechnicalScanHandler.HandleAsync(
+                new RunTechnicalScanQuery(targets, "2y", bypassCache),
+                progress,
+                cancellationToken);
+
+            if (!result.IsSuccess || result.Value is null)
+            {
+                ErrorMessage = result.Errors.FirstOrDefault()?.Message ?? "Technical scan failed.";
+                StatusMessage = "No technical results.";
+                return;
+            }
+
+            var prevSym = SelectedStock?.Symbol;
+            Results = new ObservableCollection<TechnicalResultDto>(result.Value);
+            SelectedStock = Results.FirstOrDefault(r => r.Symbol == prevSym) ?? Results.FirstOrDefault();
+
+            var cachedCount = Results.Count(r => r.FromCache);
+            StatusMessage = cachedCount == Results.Count
+                ? $"Loaded {Results.Count} stock(s) from 6h Yahoo Finance cache."
+                : $"Analyzed {Results.Count} stock(s) via Yahoo Finance.";
+        }
+        catch (OperationCanceledException)
+        {
+            StatusMessage = "Technical scan cancelled.";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unexpected error during technical scan.");
+            ErrorMessage = "Unable to complete technical analysis. Check your internet connection.";
+            StatusMessage = "Scan error.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private void RefreshActiveEvaluation()
+    {
+        ActiveEvaluation = SelectedStock?.GetEvaluation(SelectedStrategy.Type);
+        RecalculatePositionSize();
+    }
+
+    private void RecalculatePositionSize()
+    {
+        if (SelectedStock is null ||
+            ActiveEvaluation?.SuggestedStopLoss is not { } stop ||
+            PortfolioCapital <= 0m ||
+            RiskPercent <= 0m)
+        {
+            RecommendedShares = 0;
+            CapitalRequired = 0m;
+            PortfolioAllocationPct = 0m;
+            return;
+        }
+
+        var entry = SelectedStock.Indicators.LatestPrice;
+        var riskPerShare = entry - stop;
+        if (riskPerShare <= 0m)
+        {
+            RecommendedShares = 0;
+            CapitalRequired = 0m;
+            PortfolioAllocationPct = 0m;
+            return;
+        }
+
+        var maxRiskAmount = PortfolioCapital * (RiskPercent / 100m);
+        var shares = (int)Math.Floor(maxRiskAmount / riskPerShare);
+        RecommendedShares = Math.Max(0, shares);
+        CapitalRequired = Math.Round(RecommendedShares * entry, 0);
+        PortfolioAllocationPct = Math.Round((CapitalRequired / PortfolioCapital) * 100m, 1);
+    }
+
+    private async Task LoadTooltipsAsync(CancellationToken cancellationToken)
+    {
+        if (_tooltipsLoaded)
+            return;
+
+        var res = await _getAcronymDefinitionsHandler.HandleAsync(cancellationToken);
+        if (!res.IsSuccess || res.Value is null)
+            return;
+
+        var defs = res.Value;
+        string Lookup(string key, string fallback) =>
+            defs.TryGetValue(key, out var def) ? def.TooltipText : fallback;
+
+        RsiTooltip = Lookup("RSI", RsiTooltip);
+        MacdTooltip = Lookup("MACD", MacdTooltip);
+        AtrTooltip = Lookup("ATR", AtrTooltip);
+        EmaTooltip = Lookup("EMA", EmaTooltip);
+        SmaTooltip = Lookup("SMA", SmaTooltip);
+        _tooltipsLoaded = true;
+    }
+}
