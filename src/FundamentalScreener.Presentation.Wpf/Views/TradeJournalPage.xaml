@@ -449,13 +449,14 @@
                                  IsReadOnly="True"
                                  CanUserAddRows="False"
                                  GridLinesVisibility="Horizontal"
-                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <ui:DataGrid.Columns>
-                            <DataGridTextColumn Header="Watchlist" Binding="{Binding GroupName}" Width="1.5*" />
-                            <DataGridTextColumn Header="Trades" Binding="{Binding TotalTrades}" Width="58" />
-                            <DataGridTextColumn Header="Win %" Binding="{Binding WinRatePct, StringFormat=F1}" Width="62" />
-                            <DataGridTextColumn Header="Realized (₹)" Binding="{Binding RealizedPnL, StringFormat=N0}" Width="92" />
-                            <DataGridTextColumn Header="Avg R" Binding="{Binding AverageRMultiple, StringFormat=F2}" Width="62" />
+                            <DataGridTextColumn Header="Watchlist" Binding="{Binding GroupName}" Width="*" MinWidth="140" />
+                            <DataGridTextColumn Header="Trades" Binding="{Binding TotalTrades}" Width="Auto" MinWidth="78" />
+                            <DataGridTextColumn Header="Win %" Binding="{Binding WinRatePct, StringFormat=F1}" Width="Auto" MinWidth="78" />
+                            <DataGridTextColumn Header="Realized (₹)" Binding="{Binding RealizedPnL, StringFormat=N0}" Width="Auto" MinWidth="112" />
+                            <DataGridTextColumn Header="Avg R" Binding="{Binding AverageRMultiple, StringFormat=F2}" Width="Auto" MinWidth="78" />
                         </ui:DataGrid.Columns>
                     </ui:DataGrid>
                 </Grid>
