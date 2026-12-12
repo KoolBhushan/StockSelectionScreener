@@ -24,4 +24,9 @@ public partial class MainWindow : FluentWindow
     {
         RootNavigation.Navigate(typeof(StockDetailPage));
     }
+
+    public void NavigateToScreener()
+    {
+        RootNavigation.Navigate(typeof(ScreenerPage));
+    }
 }

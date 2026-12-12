@@ -43,6 +43,7 @@ public static class DependencyInjection
         services.AddSingleton<IReportExporter, CsvReportExporter>();
         services.AddSingleton<IGuideReader, FileGuideReader>();
         services.AddSingleton<IStrategyPresetStore, JsonStrategyPresetStore>();
+        services.AddSingleton<IScreenCache, JsonFileScreenCache>();
 
         return services;
     }

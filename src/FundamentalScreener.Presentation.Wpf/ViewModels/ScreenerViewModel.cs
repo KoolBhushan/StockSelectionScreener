@@ -276,7 +276,14 @@ public partial class ScreenerViewModel : ObservableObject
     }
 
     [RelayCommand(IncludeCancelCommand = true)]
-    private async Task RunScreenAsync(CancellationToken cancellationToken)
+    private async Task RunScreenAsync(CancellationToken cancellationToken) =>
+        await ExecuteScreenAsync(bypassCache: false, cancellationToken);
+
+    [RelayCommand]
+    private async Task RefreshScreenAsync(CancellationToken cancellationToken) =>
+        await ExecuteScreenAsync(bypassCache: true, cancellationToken);
+
+    private async Task ExecuteScreenAsync(bool bypassCache, CancellationToken cancellationToken)
     {
         if (IsBusy)
             return;
@@ -287,14 +294,20 @@ public partial class ScreenerViewModel : ObservableObject
             ErrorMessage = null;
             SuccessMessage = null;
 
-            var progress = new Progress<string>(msg => StatusMessage = msg);
+            var lastProgress = string.Empty;
+            var progress = new Progress<string>(msg =>
+            {
+                lastProgress = msg;
+                StatusMessage = msg;
+            });
             var query = new RunScreenQuery(
                 Query: QueryText,
                 Username: Username,
                 Password: Password,
                 EnrichTopStocks: EnrichTopStocks,
                 TopNToEnrich: TopNToEnrich,
-                MaxStocks: MaxStocks);
+                MaxStocks: MaxStocks,
+                BypassCache: bypassCache);
 
             var result = await _runScreenHandler.HandleAsync(query, progress, cancellationToken);
 
@@ -309,8 +322,13 @@ public partial class ScreenerViewModel : ObservableObject
             ApplySearchFilter();
             SelectedStock = FilteredResults.FirstOrDefault();
 
-            StatusMessage = $"Analysed {_allResults.Count} stocks.";
-            SuccessMessage = $"Successfully scored {_allResults.Count} stocks.";
+            var fromCache = lastProgress.Contains("cache", StringComparison.OrdinalIgnoreCase);
+            StatusMessage = fromCache
+                ? $"Loaded {_allResults.Count} stocks from 6h cache."
+                : $"Analysed {_allResults.Count} stocks.";
+            SuccessMessage = fromCache
+                ? $"Loaded {_allResults.Count} cached stocks (valid for 6 hours). Use Refresh to fetch live."
+                : $"Successfully scored {_allResults.Count} stocks.";
         }
         catch (OperationCanceledException)
         {

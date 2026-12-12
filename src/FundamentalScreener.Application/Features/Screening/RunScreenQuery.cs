@@ -12,4 +12,5 @@ public sealed record RunScreenQuery(
     bool EnrichTopStocks = false,
     int TopNToEnrich = 15,
     int MaxStocks = 50,
-    ScoringWeights? Weights = null);
+    ScoringWeights? Weights = null,
+    bool BypassCache = false);

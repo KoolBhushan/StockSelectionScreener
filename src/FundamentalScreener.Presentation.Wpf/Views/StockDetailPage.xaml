@@ -5,6 +5,13 @@
       Title="Stock Details">
     <ScrollViewer Padding="20,12,20,24">
         <StackPanel>
+            <ui:Button Content="Back to Stock List"
+                       Appearance="Secondary"
+                       Icon="{ui:SymbolIcon ArrowLeft24}"
+                       Click="BackButton_OnClick"
+                       HorizontalAlignment="Left"
+                       Margin="0,0,0,12" />
+
             <ui:InfoBar Title="No Stock Selected"
                         Severity="Informational"
                         Message="Select a stock in the Stock Screener tab and click View Details (or double-click a row)."

@@ -67,6 +67,65 @@ public sealed class RunScreenHandlerTests
         Assert.True(result.Value[0].CompositeScore > result.Value[1].CompositeScore);
     }
 
+    [Fact]
+    public async Task HandleAsync_CachesResultsForSixHoursAndHonorsBypassCache()
+    {
+        var stock = new StockAnalysis("TCS", "Tata Consultancy Services", "https://www.screener.in/company/TCS/", new FundamentalMetrics
+        {
+            ReturnOnCapitalEmployedPct = 50m,
+            PriceToEarnings = 25m
+        });
+
+        var dataSource = new CountingScreenerDataSource([stock]);
+        var cache = new InMemoryScreenCache();
+        var handler = new RunScreenHandler(dataSource, new FundamentalScoringService(), cache);
+
+        var query = new RunScreenQuery("Market Capitalization > 5000", null, null);
+
+        var first = await handler.HandleAsync(query);
+        var second = await handler.HandleAsync(query);
+        var refreshed = await handler.HandleAsync(query with { BypassCache = true });
+
+        Assert.True(first.IsSuccess);
+        Assert.True(second.IsSuccess);
+        Assert.True(refreshed.IsSuccess);
+        Assert.Equal(2, dataSource.ScreenCalls);
+        Assert.Equal(TimeSpan.FromHours(6), cache.LastTtl);
+    }
+
+    private sealed class CountingScreenerDataSource(IReadOnlyList<StockAnalysis> stocks) : IScreenerDataSource
+    {
+        public int ScreenCalls { get; private set; }
+
+        public Task<bool> LoginAsync(string username, string password, CancellationToken cancellationToken) =>
+            Task.FromResult(true);
+
+        public Task<IReadOnlyList<StockAnalysis>> RunScreenAsync(string query, int maxStocks, CancellationToken cancellationToken)
+        {
+            ScreenCalls++;
+            return Task.FromResult<IReadOnlyList<StockAnalysis>>(stocks.Take(maxStocks).ToList());
+        }
+
+        public Task<CompanyEnrichmentData?> GetCompanyEnrichmentAsync(string symbol, CancellationToken cancellationToken) =>
+            Task.FromResult<CompanyEnrichmentData?>(null);
+    }
+
+    private sealed class InMemoryScreenCache : IScreenCache
+    {
+        private readonly Dictionary<string, IReadOnlyList<StockResultDto>> _store = [];
+        public TimeSpan? LastTtl { get; private set; }
+
+        public Task<IReadOnlyList<StockResultDto>?> GetAsync(string cacheKey, CancellationToken cancellationToken) =>
+            Task.FromResult(_store.TryGetValue(cacheKey, out var value) ? value : null);
+
+        public Task SetAsync(string cacheKey, IReadOnlyList<StockResultDto> results, TimeSpan ttl, CancellationToken cancellationToken)
+        {
+            _store[cacheKey] = results;
+            LastTtl = ttl;
+            return Task.CompletedTask;
+        }
+    }
+
     private sealed class FakeScreenerDataSource(
         IReadOnlyList<StockAnalysis> stocks,
         IReadOnlyDictionary<string, CompanyEnrichmentData>? enrichments = null) : IScreenerDataSource

@@ -1,18 +1,24 @@
 ﻿// Copyright (c) 2026 Bhushan Kamble
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
+using System.Security.Cryptography;
+using System.Text;
 using FundamentalScreener.Application.Abstractions;
 using FundamentalScreener.Application.Common;
 using FundamentalScreener.Domain.Entities;
 using FundamentalScreener.Domain.Enums;
 using FundamentalScreener.Domain.Services;
+using FundamentalScreener.Domain.ValueObjects;
 
 namespace FundamentalScreener.Application.Features.Screening;
 
 public sealed class RunScreenHandler(
     IScreenerDataSource dataSource,
-    FundamentalScoringService scoringService)
+    FundamentalScoringService scoringService,
+    IScreenCache? screenCache = null)
 {
+    private static readonly TimeSpan CacheDuration = TimeSpan.FromHours(6);
+
     public async Task<Result<IReadOnlyList<StockResultDto>>> HandleAsync(
         RunScreenQuery query,
         IProgress<string>? progress = null,
@@ -28,6 +34,17 @@ public sealed class RunScreenHandler(
         {
             return Result<IReadOnlyList<StockResultDto>>.Failure(
                 new Error("Screen.InvalidMaxStocks", "Max stocks must be greater than zero."));
+        }
+
+        var cacheKey = BuildCacheKey(query);
+        if (!query.BypassCache && screenCache is not null)
+        {
+            var cached = await screenCache.GetAsync(cacheKey, cancellationToken);
+            if (cached is { Count: > 0 })
+            {
+                progress?.Report($"Loaded {cached.Count} stocks from 6h formula cache.");
+                return Result<IReadOnlyList<StockResultDto>>.Success(cached);
+            }
         }
 
         if (!string.IsNullOrWhiteSpace(query.Username) && !string.IsNullOrWhiteSpace(query.Password))
@@ -91,7 +108,23 @@ public sealed class RunScreenHandler(
             .ToList()
             .AsReadOnly();
 
+        if (screenCache is not null && dtos.Count > 0)
+        {
+            await screenCache.SetAsync(cacheKey, dtos, CacheDuration, cancellationToken);
+        }
+
         return Result<IReadOnlyList<StockResultDto>>.Success(dtos);
+    }
+
+    private static string BuildCacheKey(RunScreenQuery query)
+    {
+        var normalizedQuery = string.Join(
+            ' ',
+            query.Query.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
+        var w = query.Weights ?? ScoringWeights.Default;
+        var rawKey = $"{normalizedQuery}|max={query.MaxStocks}|enrich={query.EnrichTopStocks}|topN={query.TopNToEnrich}|w={w.Growth}:{w.Profitability}:{w.Valuation}:{w.BalanceSheet}:{w.CashFlow}:{w.Governance}";
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawKey));
+        return Convert.ToHexString(bytes).ToLowerInvariant();
     }
 
     private static StockResultDto MapToDto(int rank, StockAnalysis stock)

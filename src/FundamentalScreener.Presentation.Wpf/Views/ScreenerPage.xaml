@@ -141,6 +141,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="260" />
                 <ColumnDefinition Width="Auto" />
@@ -155,6 +156,15 @@
                        Margin="0,0,8,0" />
 
             <ui:Button Grid.Column="1"
+                       Content="Refresh"
+                       Appearance="Secondary"
+                       ToolTip="Bypass 6-hour formula cache and fetch fresh data from Screener.in"
+                       Icon="{ui:SymbolIcon ArrowClockwise24}"
+                       Command="{Binding RefreshScreenCommand}"
+                       IsEnabled="{Binding IsBusy, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
+                       Margin="0,0,8,0" />
+
+            <ui:Button Grid.Column="2"
                        Content="Cancel"
                        Appearance="Secondary"
                        Icon="{ui:SymbolIcon Dismiss24}"
@@ -162,14 +172,14 @@
                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
                        Margin="0,0,8,0" />
 
-            <ui:Button Grid.Column="2"
+            <ui:Button Grid.Column="3"
                        Content="Export CSV"
                        Appearance="Secondary"
                        Icon="{ui:SymbolIcon ArrowDownload24}"
                        Command="{Binding ExportCsvCommand}"
                        Margin="0,0,12,0" />
 
-            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
                 <ui:ProgressRing IsIndeterminate="True"
                                  Width="20"
                                  Height="20"
@@ -180,13 +190,13 @@
                               VerticalAlignment="Center" />
             </StackPanel>
 
-            <ui:TextBox Grid.Column="4"
+            <ui:TextBox Grid.Column="5"
                         Text="{Binding SearchFilter, UpdateSourceTrigger=PropertyChanged}"
                         PlaceholderText="Filter by name, symbol, or grade..."
                         Icon="{ui:SymbolIcon Search24}"
                         Margin="0,0,8,0" />
 
-            <ui:Button Grid.Column="5"
+            <ui:Button Grid.Column="6"
                        Content="View Details"
                        Appearance="Secondary"
                        Icon="{ui:SymbolIcon Open24}"
@@ -239,52 +249,52 @@
                             <TextBlock Text="Grade" ToolTip="{Binding DataContext.GradeTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding CurrentPrice, StringFormat=N1}" Width="90">
+                    <DataGridTextColumn Binding="{Binding CurrentPrice, StringFormat=N1, TargetNullValue=NA}" Width="90">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="CMP (₹)" ToolTip="{Binding DataContext.CmpTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding MarketCapCr, StringFormat=N0}" Width="105">
+                    <DataGridTextColumn Binding="{Binding MarketCapCr, StringFormat=N0, TargetNullValue=NA}" Width="105">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="MCap (Cr)" ToolTip="{Binding DataContext.MarketCapTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding PriceToEarnings, StringFormat=F1}" Width="70">
+                    <DataGridTextColumn Binding="{Binding PriceToEarnings, StringFormat=F1, TargetNullValue=NA}" Width="70">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="P/E" ToolTip="{Binding DataContext.PeTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding ReturnOnCapitalEmployedPct, StringFormat=F1}" Width="80">
+                    <DataGridTextColumn Binding="{Binding ReturnOnCapitalEmployedPct, StringFormat=F1, TargetNullValue=NA}" Width="80">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="ROCE %" ToolTip="{Binding DataContext.RoceTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding SalesGrowth5YrPct, StringFormat=F1}" Width="95">
+                    <DataGridTextColumn Binding="{Binding SalesGrowth5YrPct, StringFormat=F1, TargetNullValue=NA}" Width="95">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="5Y Sales %" ToolTip="{Binding DataContext.SalesGrowthTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding ProfitGrowth5YrPct, StringFormat=F1}" Width="95">
+                    <DataGridTextColumn Binding="{Binding ProfitGrowth5YrPct, StringFormat=F1, TargetNullValue=NA}" Width="95">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="5Y Profit %" ToolTip="{Binding DataContext.ProfitGrowthTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding DebtCr, StringFormat=N1}" Width="90">
+                    <DataGridTextColumn Binding="{Binding DebtCr, StringFormat=N1, TargetNullValue=NA}" Width="90">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="Debt (Cr)" ToolTip="{Binding DataContext.DebtTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding CfoToPat5Yr, StringFormat=F2}" Width="90">
+                    <DataGridTextColumn Binding="{Binding CfoToPat5Yr, StringFormat=F2, TargetNullValue=NA}" Width="90">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="CFO/PAT" ToolTip="{Binding DataContext.CfoPatTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding PromoterHoldingPct, StringFormat=F1}" Width="100">
+                    <DataGridTextColumn Binding="{Binding PromoterHoldingPct, StringFormat=F1, TargetNullValue=NA}" Width="100">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="Promoter %" ToolTip="{Binding DataContext.PromoterTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Binding="{Binding LatestQuarterPatCr, StringFormat=N0}" Width="105">
+                    <DataGridTextColumn Binding="{Binding LatestQuarterPatCr, StringFormat=N0, TargetNullValue=NA}" Width="105">
                         <DataGridTextColumn.Header>
                             <TextBlock Text="Qtr PAT (Cr)" ToolTip="{Binding DataContext.QtrPatTooltip, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
                         </DataGridTextColumn.Header>
