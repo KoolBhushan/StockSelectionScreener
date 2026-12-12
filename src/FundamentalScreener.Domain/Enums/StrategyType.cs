@@ -13,5 +13,11 @@ public enum StrategyType
     Value,
     Dividend,
     AllRounder,
+    Garp,
+    CoffeeCan,
+    EarningsAcceleration,
+    DebtFreeCash,
+    AntiTrapValue,
+    EmergingLeaders,
     Custom
 }
