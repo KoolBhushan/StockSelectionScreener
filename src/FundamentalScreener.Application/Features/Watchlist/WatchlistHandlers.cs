@@ -9,14 +9,23 @@ namespace FundamentalScreener.Application.Features.Watchlist;
 public sealed class GetWatchlistHandler(IWatchlistStore store)
 {
     public Task<IReadOnlyList<WatchlistItem>> HandleAsync(CancellationToken cancellationToken = default) =>
-        store.GetAllAsync(cancellationToken);
+        HandleAsync(null, cancellationToken);
+
+    public Task<IReadOnlyList<WatchlistItem>> HandleAsync(
+        string? watchlistName,
+        CancellationToken cancellationToken = default) =>
+        store.GetAllAsync(WatchlistDefaults.Normalize(watchlistName), cancellationToken);
+
+    public Task<IReadOnlyList<string>> GetWatchlistNamesAsync(CancellationToken cancellationToken = default) =>
+        store.GetWatchlistNamesAsync(cancellationToken);
 }
 
 public sealed record SaveToWatchlistCommand(
     string Symbol,
     string Name,
     decimal? FundamentalScore,
-    string? Grade);
+    string? Grade,
+    string? WatchlistName = null);
 
 public sealed class SaveToWatchlistHandler(IWatchlistStore store)
 {
@@ -30,7 +39,8 @@ public sealed class SaveToWatchlistHandler(IWatchlistStore store)
                 new Error("Watchlist.InvalidItem", "Stock symbol and name are required."));
         }
 
-        var items = (await store.GetAllAsync(cancellationToken)).ToList();
+        var watchlistName = WatchlistDefaults.Normalize(command.WatchlistName);
+        var items = (await store.GetAllAsync(watchlistName, cancellationToken)).ToList();
         var symbol = command.Symbol.Trim().ToUpperInvariant();
         var updated = new WatchlistItem(
             symbol,
@@ -45,12 +55,12 @@ public sealed class SaveToWatchlistHandler(IWatchlistStore store)
         else
             items.Insert(0, updated);
 
-        await store.SaveAllAsync(items, cancellationToken);
+        await store.SaveAllAsync(watchlistName, items, cancellationToken);
         return Result<IReadOnlyList<WatchlistItem>>.Success(items.AsReadOnly());
     }
 }
 
-public sealed record RemoveFromWatchlistCommand(string Symbol);
+public sealed record RemoveFromWatchlistCommand(string Symbol, string? WatchlistName = null);
 
 public sealed class RemoveFromWatchlistHandler(IWatchlistStore store)
 {
@@ -64,9 +74,10 @@ public sealed class RemoveFromWatchlistHandler(IWatchlistStore store)
                 new Error("Watchlist.SymbolRequired", "Symbol is required."));
         }
 
-        var items = (await store.GetAllAsync(cancellationToken)).ToList();
+        var watchlistName = WatchlistDefaults.Normalize(command.WatchlistName);
+        var items = (await store.GetAllAsync(watchlistName, cancellationToken)).ToList();
         items.RemoveAll(i => i.Symbol.Equals(command.Symbol.Trim(), StringComparison.OrdinalIgnoreCase));
-        await store.SaveAllAsync(items, cancellationToken);
+        await store.SaveAllAsync(watchlistName, items, cancellationToken);
 
         return Result<IReadOnlyList<WatchlistItem>>.Success(items.AsReadOnly());
     }

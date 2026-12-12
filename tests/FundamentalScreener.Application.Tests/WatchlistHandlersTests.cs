@@ -33,17 +33,50 @@ public sealed class WatchlistHandlersTests
         Assert.Empty(afterRemove.Value!);
     }
 
+    [Fact]
+    public async Task SaveAndRemove_MultipleWatchlists_KeepsStrategyWatchlistsIsolated()
+    {
+        var store = new InMemoryWatchlistStore();
+        var save = new SaveToWatchlistHandler(store);
+        var get = new GetWatchlistHandler(store);
+        var remove = new RemoveFromWatchlistHandler(store);
+
+        await save.HandleAsync(new SaveToWatchlistCommand("INFY", "Infosys", 82m, "A+", "GARP (Growth at Reasonable Price)"));
+        await save.HandleAsync(new SaveToWatchlistCommand("ITC", "ITC Ltd", 78m, "A", "Dividend Yield"));
+
+        var garp = await get.HandleAsync("GARP (Growth at Reasonable Price)");
+        var dividend = await get.HandleAsync("Dividend Yield");
+        var names = await get.GetWatchlistNamesAsync();
+
+        Assert.Single(garp);
+        Assert.Equal("INFY", garp[0].Symbol);
+        Assert.Single(dividend);
+        Assert.Equal("ITC", dividend[0].Symbol);
+        Assert.Equal(2, names.Count);
+
+        await remove.HandleAsync(new RemoveFromWatchlistCommand("INFY", "GARP (Growth at Reasonable Price)"));
+        Assert.Empty(await get.HandleAsync("GARP (Growth at Reasonable Price)"));
+        Assert.Single(await get.HandleAsync("Dividend Yield"));
+    }
+
     private sealed class InMemoryWatchlistStore : IWatchlistStore
     {
-        private List<WatchlistItem> _items = [];
+        private readonly Dictionary<string, List<WatchlistItem>> _watchlists = new(StringComparer.OrdinalIgnoreCase);
 
-        public Task<IReadOnlyList<WatchlistItem>> GetAllAsync(CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<WatchlistItem>>(_items.ToList());
-
-        public Task SaveAllAsync(IReadOnlyList<WatchlistItem> items, CancellationToken cancellationToken)
+        public Task<IReadOnlyList<WatchlistItem>> GetAllAsync(string watchlistName, CancellationToken cancellationToken)
         {
-            _items = items.ToList();
+            var key = WatchlistDefaults.Normalize(watchlistName);
+            return Task.FromResult<IReadOnlyList<WatchlistItem>>(
+                _watchlists.TryGetValue(key, out var list) ? [.. list] : []);
+        }
+
+        public Task SaveAllAsync(string watchlistName, IReadOnlyList<WatchlistItem> items, CancellationToken cancellationToken)
+        {
+            _watchlists[WatchlistDefaults.Normalize(watchlistName)] = [.. items];
             return Task.CompletedTask;
         }
+
+        public Task<IReadOnlyList<string>> GetWatchlistNamesAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<string>>(_watchlists.Keys.ToList());
     }
 }

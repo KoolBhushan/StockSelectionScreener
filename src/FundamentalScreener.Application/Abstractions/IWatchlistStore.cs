@@ -11,11 +11,24 @@ public sealed record WatchlistItem(
     DateTimeOffset AddedAtUtc);
 
 /// <summary>
-/// Port for persisting the user's curated stock watchlist.
+/// Default watchlist naming helpers.
+/// </summary>
+public static class WatchlistDefaults
+{
+    public const string DefaultWatchlistName = "Quality Compounder";
+
+    public static string Normalize(string? watchlistName) =>
+        string.IsNullOrWhiteSpace(watchlistName) ? DefaultWatchlistName : watchlistName.Trim();
+}
+
+/// <summary>
+/// Port for persisting the user's curated per-strategy stock watchlists.
 /// </summary>
 public interface IWatchlistStore
 {
-    Task<IReadOnlyList<WatchlistItem>> GetAllAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<WatchlistItem>> GetAllAsync(string watchlistName, CancellationToken cancellationToken);
 
-    Task SaveAllAsync(IReadOnlyList<WatchlistItem> items, CancellationToken cancellationToken);
+    Task SaveAllAsync(string watchlistName, IReadOnlyList<WatchlistItem> items, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<string>> GetWatchlistNamesAsync(CancellationToken cancellationToken);
 }
