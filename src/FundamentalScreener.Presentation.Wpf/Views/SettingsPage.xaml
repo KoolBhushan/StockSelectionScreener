@@ -4,13 +4,14 @@
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       Title="Settings">
     <ScrollViewer Padding="20,16,20,24">
-        <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+        <StackPanel MaxWidth="580" HorizontalAlignment="Left">
             <ui:TextBlock Text="Settings"
                           FontTypography="Title"
                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                           Margin="0,0,0,16" />
 
-            <ui:Card Padding="20">
+            <!-- Screener.in Credentials Card -->
+            <ui:Card Padding="20" Margin="0,0,0,16">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                         <ui:SymbolIcon Symbol="Key24" Margin="0,0,8,0" />
@@ -23,7 +24,7 @@
                                   Margin="0,0,0,14" />
 
                     <ui:TextBlock Text="Username / Email" FontTypography="Caption" Margin="0,0,0,4" />
-                    <ui:TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                    <ui:TextBox Text="{Binding Screener.Username, UpdateSourceTrigger=PropertyChanged}"
                                 PlaceholderText="Email / Username"
                                 Margin="0,0,0,12" />
 
@@ -31,6 +32,47 @@
                     <ui:PasswordBox x:Name="ScreenerPasswordBox"
                                     PlaceholderText="Password"
                                     PasswordChanged="ScreenerPasswordBox_OnPasswordChanged" />
+                </StackPanel>
+            </ui:Card>
+
+            <!-- Diagnostics & Serilog Level Card -->
+            <ui:Card Padding="20">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <ui:SymbolIcon Symbol="Bug24" Margin="0,0,8,0" />
+                        <ui:TextBlock Text="Diagnostics &amp; Debug Logging (Serilog)" FontTypography="Subtitle" />
+                    </StackPanel>
+
+                    <ui:TextBlock Text="Set the minimum log level for troubleshooting crashes or API responses. Changes apply immediately without restarting."
+                                  Appearance="Secondary"
+                                  TextWrapping="Wrap"
+                                  Margin="0,0,0,14" />
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <ui:TextBlock Text="Log Level" FontTypography="Caption" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding LogLevels}"
+                                      SelectedItem="{Binding SelectedLogLevel}" />
+                        </StackPanel>
+
+                        <ui:Button Grid.Column="2"
+                                   VerticalAlignment="Bottom"
+                                   Content="Open Logs Folder"
+                                   Appearance="Secondary"
+                                   Icon="{ui:SymbolIcon FolderOpen24}"
+                                   Command="{Binding OpenLogsFolderCommand}" />
+                    </Grid>
+
+                    <ui:TextBlock Text="Log Directory" FontTypography="Caption" Margin="0,0,0,2" />
+                    <ui:TextBlock Text="{Binding LogDirectory}"
+                                  Appearance="Secondary"
+                                  TextWrapping="Wrap" />
                 </StackPanel>
             </ui:Card>
         </StackPanel>

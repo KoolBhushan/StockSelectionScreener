@@ -9,17 +9,17 @@ namespace FundamentalScreener.Presentation.Views;
 
 public partial class SettingsPage : Page
 {
-    private readonly ScreenerViewModel _viewModel;
+    private readonly SettingsViewModel _viewModel;
 
-    public SettingsPage(ScreenerViewModel viewModel)
+    public SettingsPage(SettingsViewModel viewModel)
     {
         _viewModel = viewModel;
         DataContext = viewModel;
         InitializeComponent();
 
-        if (!string.IsNullOrEmpty(_viewModel.Password))
+        if (!string.IsNullOrEmpty(_viewModel.Screener.Password))
         {
-            ScreenerPasswordBox.Password = _viewModel.Password;
+            ScreenerPasswordBox.Password = _viewModel.Screener.Password;
         }
     }
 
@@ -27,7 +27,7 @@ public partial class SettingsPage : Page
     {
         if (sender is Wpf.Ui.Controls.PasswordBox passwordBox)
         {
-            _viewModel.Password = passwordBox.Password;
+            _viewModel.Screener.Password = passwordBox.Password;
         }
     }
 }

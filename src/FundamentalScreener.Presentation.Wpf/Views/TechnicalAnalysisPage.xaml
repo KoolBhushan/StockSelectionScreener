@@ -247,15 +247,11 @@
                                 <UniformGrid Columns="2">
                                     <StackPanel Margin="0,0,0,6">
                                         <ui:TextBlock Text="Stop-Loss" Appearance="Secondary" FontTypography="Caption" />
-                                        <ui:TextBlock Text="{Binding ActiveEvaluation.SuggestedStopLoss, StringFormat=₹{0:N1}, TargetNullValue=NA}" FontTypography="BodyStrong" />
+                                        <ui:TextBlock Text="{Binding ActiveEvaluation.SuggestedStopLoss, StringFormat='₹{0:N1}', TargetNullValue=NA}" FontTypography="BodyStrong" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,0,6">
                                         <ui:TextBlock Text="2R / 3R Targets" Appearance="Secondary" FontTypography="Caption" />
-                                        <ui:TextBlock FontTypography="BodyStrong">
-                                            <Run Text="{Binding ActiveEvaluation.Target2R, StringFormat=₹{0:N0}, TargetNullValue=NA}" />
-                                            <Run Text=" / " />
-                                            <Run Text="{Binding ActiveEvaluation.Target3R, StringFormat=₹{0:N0}, TargetNullValue=NA}" />
-                                        </ui:TextBlock>
+                                        <ui:TextBlock Text="{Binding TargetsDisplay}" FontTypography="BodyStrong" />
                                     </StackPanel>
                                     <StackPanel>
                                         <ui:TextBlock Text="Buy Qty" Appearance="Secondary" FontTypography="Caption" />
@@ -263,10 +259,7 @@
                                     </StackPanel>
                                     <StackPanel>
                                         <ui:TextBlock Text="Capital / Alloc" Appearance="Secondary" FontTypography="Caption" />
-                                        <ui:TextBlock FontTypography="BodyStrong">
-                                            <Run Text="{Binding CapitalRequired, StringFormat=₹{0:N0}}" />
-                                            <Run Text="{Binding PortfolioAllocationPct, StringFormat=' ({0:F1}%)'}" />
-                                        </ui:TextBlock>
+                                        <ui:TextBlock Text="{Binding CapitalAllocDisplay}" FontTypography="BodyStrong" />
                                     </StackPanel>
                                 </UniformGrid>
                             </StackPanel>

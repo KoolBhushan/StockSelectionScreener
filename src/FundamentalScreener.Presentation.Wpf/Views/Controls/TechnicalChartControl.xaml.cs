@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using FundamentalScreener.Application.Features.Technicals;
 using FundamentalScreener.Domain.ValueObjects;
 using ScottPlot;
+using Serilog;
 
 namespace FundamentalScreener.Presentation.Views.Controls;
 
@@ -40,8 +41,7 @@ public partial class TechnicalChartControl : UserControl
     public TechnicalChartControl()
     {
         InitializeComponent();
-        ApplyDarkTheme(PricePlot.Plot);
-        ApplyDarkTheme(OscillatorPlot.Plot);
+        Loaded += (_, _) => RenderCharts();
     }
 
     private static void OnChartDataChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -69,8 +69,13 @@ public partial class TechnicalChartControl : UserControl
 
     private void RenderCharts()
     {
-        PricePlot.Plot.Clear();
-        OscillatorPlot.Plot.Clear();
+        if (!IsLoaded)
+            return;
+
+        try
+        {
+            PricePlot.Plot.Clear();
+            OscillatorPlot.Plot.Clear();
 
         ApplyDarkTheme(PricePlot.Plot);
         ApplyDarkTheme(OscillatorPlot.Plot);
@@ -189,6 +194,11 @@ public partial class TechnicalChartControl : UserControl
 
         PricePlot.Refresh();
         OscillatorPlot.Refresh();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to render ScottPlot technical chart.");
+        }
     }
 
     private static void PlotNullableSeries(

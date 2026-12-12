@@ -5,7 +5,7 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>FundamentalScreener.Presentation</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Authors>Bhushan Kamble</Authors>
     <Product>Indian Stock Fundamental Screener</Product>
   </PropertyGroup>
@@ -31,6 +31,9 @@
     <PackageReference Include="Markdig" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="ScottPlot.WPF" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Sinks.Debug" />
+    <PackageReference Include="Serilog.Sinks.File" />
     <PackageReference Include="WPF-UI" />
   </ItemGroup>
   <ItemGroup>

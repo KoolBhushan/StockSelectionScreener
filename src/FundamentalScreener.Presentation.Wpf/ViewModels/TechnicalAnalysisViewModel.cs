@@ -53,10 +53,10 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     private TechnicalStrategyEvaluation? activeEvaluation;
 
     [ObservableProperty]
-    private decimal portfolioCapital = 1_000_000m;
+    private double portfolioCapital = 1_000_000d;
 
     [ObservableProperty]
-    private decimal riskPercent = 1.0m;
+    private double riskPercent = 1.0d;
 
     [ObservableProperty]
     private int recommendedShares;
@@ -66,6 +66,12 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
 
     [ObservableProperty]
     private decimal portfolioAllocationPct;
+
+    [ObservableProperty]
+    private string targetsDisplay = "NA / NA";
+
+    [ObservableProperty]
+    private string capitalAllocDisplay = "₹0 (0.0%)";
 
     [ObservableProperty]
     private bool isBusy;
@@ -109,8 +115,8 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
 
     partial void OnSelectedStockChanged(TechnicalResultDto? value) => RefreshActiveEvaluation();
     partial void OnSelectedStrategyChanged(TechnicalStrategyOption value) => RefreshActiveEvaluation();
-    partial void OnPortfolioCapitalChanged(decimal value) => RecalculatePositionSize();
-    partial void OnRiskPercentChanged(decimal value) => RecalculatePositionSize();
+    partial void OnPortfolioCapitalChanged(double value) => RecalculatePositionSize();
+    partial void OnRiskPercentChanged(double value) => RecalculatePositionSize();
 
     [RelayCommand]
     public async Task InitializeAsync(CancellationToken cancellationToken)
@@ -238,6 +244,9 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     private void RefreshActiveEvaluation()
     {
         ActiveEvaluation = SelectedStock?.GetEvaluation(SelectedStrategy.Type);
+        TargetsDisplay = ActiveEvaluation is { Target2R: not null, Target3R: not null }
+            ? $"₹{ActiveEvaluation.Target2R.Value:N0} / ₹{ActiveEvaluation.Target3R.Value:N0}"
+            : "NA / NA";
         RecalculatePositionSize();
     }
 
@@ -245,12 +254,13 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     {
         if (SelectedStock is null ||
             ActiveEvaluation?.SuggestedStopLoss is not { } stop ||
-            PortfolioCapital <= 0m ||
-            RiskPercent <= 0m)
+            PortfolioCapital <= 0d ||
+            RiskPercent <= 0d)
         {
             RecommendedShares = 0;
             CapitalRequired = 0m;
             PortfolioAllocationPct = 0m;
+            CapitalAllocDisplay = "₹0 (0.0%)";
             return;
         }
 
@@ -261,14 +271,18 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
             RecommendedShares = 0;
             CapitalRequired = 0m;
             PortfolioAllocationPct = 0m;
+            CapitalAllocDisplay = "₹0 (0.0%)";
             return;
         }
 
-        var maxRiskAmount = PortfolioCapital * (RiskPercent / 100m);
+        var capital = (decimal)PortfolioCapital;
+        var riskPct = (decimal)RiskPercent;
+        var maxRiskAmount = capital * (riskPct / 100m);
         var shares = (int)Math.Floor(maxRiskAmount / riskPerShare);
         RecommendedShares = Math.Max(0, shares);
         CapitalRequired = Math.Round(RecommendedShares * entry, 0);
-        PortfolioAllocationPct = Math.Round((CapitalRequired / PortfolioCapital) * 100m, 1);
+        PortfolioAllocationPct = Math.Round((CapitalRequired / capital) * 100m, 1);
+        CapitalAllocDisplay = $"₹{CapitalRequired:N0} ({PortfolioAllocationPct:F1}%)";
     }
 
     private async Task LoadTooltipsAsync(CancellationToken cancellationToken)
