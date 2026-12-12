@@ -164,7 +164,7 @@
 
             <!-- Right: Indicator Cards + Interactive Chart + Strategy Rules & Position Sizer -->
             <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-                <StackPanel>
+                <StackPanel Margin="0,0,6,16">
                     <!-- Indicator KPI Strip -->
                     <UniformGrid Columns="6" Margin="0,0,0,10">
                         <Border Margin="0,0,6,0" Padding="10" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
@@ -343,46 +343,50 @@
                                                Padding="10,4"
                                                Icon="{ui:SymbolIcon Add24}"
                                                ToolTip="Record an actual trade entry in your Trade Journal"
+                                               Visibility="{Binding IsLogTradeOpen, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
                                                Command="{Binding OpenLogTradeCommand}" />
                                 </Grid>
 
-                                <Grid Margin="0,0,0,8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="8" />
-                                        <ColumnDefinition Width="90" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <ui:TextBlock Text="Portfolio (₹)" Foreground="#94A3B8" FontTypography="Caption" />
-                                        <ui:TextBox Text="{Binding PortfolioCapitalText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="1000000" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="2">
-                                        <ui:TextBlock Text="Risk %" Foreground="#94A3B8" FontTypography="Caption" />
-                                        <ui:TextBox Text="{Binding RiskPercentText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="1.0" />
-                                    </StackPanel>
-                                </Grid>
+                                <!-- Position Sizer View (hidden while Log Trade form is open so no scrolling is needed) -->
+                                <StackPanel Visibility="{Binding IsLogTradeOpen, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="90" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <ui:TextBlock Text="Portfolio (₹)" Foreground="#94A3B8" FontTypography="Caption" />
+                                            <ui:TextBox Text="{Binding PortfolioCapitalText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="1000000" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <ui:TextBlock Text="Risk %" Foreground="#94A3B8" FontTypography="Caption" />
+                                            <ui:TextBox Text="{Binding RiskPercentText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="1.0" />
+                                        </StackPanel>
+                                    </Grid>
 
-                                <UniformGrid Columns="2">
-                                    <StackPanel Margin="0,0,0,6">
-                                        <ui:TextBlock Text="Stop-Loss" Foreground="#94A3B8" FontTypography="Caption" />
-                                        <ui:TextBlock Text="{Binding ActiveEvaluation.SuggestedStopLoss, StringFormat='₹{0:N1}', TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,0,6">
-                                        <ui:TextBlock Text="2R / 3R Targets" Foreground="#94A3B8" FontTypography="Caption" />
-                                        <ui:TextBlock Text="{Binding TargetsDisplay}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
-                                    </StackPanel>
-                                    <StackPanel>
-                                        <ui:TextBlock Text="Buy Qty" Foreground="#94A3B8" FontTypography="Caption" />
-                                        <ui:TextBlock Text="{Binding RecommendedShares}" FontTypography="Subtitle" Foreground="#5EEAD4" />
-                                    </StackPanel>
-                                    <StackPanel>
-                                        <ui:TextBlock Text="Capital / Alloc" Foreground="#94A3B8" FontTypography="Caption" />
-                                        <ui:TextBlock Text="{Binding CapitalAllocDisplay}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
-                                    </StackPanel>
-                                </UniformGrid>
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Margin="0,0,0,6">
+                                            <ui:TextBlock Text="Stop-Loss" Foreground="#94A3B8" FontTypography="Caption" />
+                                            <ui:TextBlock Text="{Binding ActiveEvaluation.SuggestedStopLoss, StringFormat='₹{0:N1}', TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,0,6">
+                                            <ui:TextBlock Text="2R / 3R Targets" Foreground="#94A3B8" FontTypography="Caption" />
+                                            <ui:TextBlock Text="{Binding TargetsDisplay}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <ui:TextBlock Text="Buy Qty" Foreground="#94A3B8" FontTypography="Caption" />
+                                            <ui:TextBlock Text="{Binding RecommendedShares}" FontTypography="Subtitle" Foreground="#5EEAD4" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <ui:TextBlock Text="Capital / Alloc" Foreground="#94A3B8" FontTypography="Caption" />
+                                            <ui:TextBlock Text="{Binding CapitalAllocDisplay}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </StackPanel>
 
                                 <!-- Inline Log Trade Entry Panel -->
-                                <Border Margin="0,10,0,0"
+                                <Border Margin="0,2,0,0"
                                         Padding="10"
                                         CornerRadius="6"
                                         Background="#0F172A"
