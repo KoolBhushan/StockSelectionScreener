@@ -116,7 +116,7 @@
                              GridLinesVisibility="Horizontal"
                              VerticalAlignment="Stretch"
                              ScrollViewer.VerticalScrollBarVisibility="Auto"
-                             ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              ScrollViewer.CanContentScroll="True"
                              MouseDoubleClick="WatchlistGrid_OnMouseDoubleClick">
                     <ui:DataGrid.RowStyle>
@@ -136,8 +136,8 @@
                         </Style>
                     </ui:DataGrid.RowStyle>
                     <ui:DataGrid.Columns>
-                        <DataGridTextColumn Header="Symbol" Binding="{Binding Symbol}" Width="*" />
-                        <DataGridTextColumn Header="CMP (₹)" Binding="{Binding Indicators.LatestPrice, StringFormat=N1, TargetNullValue=NA}" Width="85" />
+                        <DataGridTextColumn Header="Symbol" Binding="{Binding Symbol}" Width="1.35*" />
+                        <DataGridTextColumn Header="CMP (₹)" Binding="{Binding Indicators.LatestPrice, StringFormat=N1, TargetNullValue=NA}" Width="0.85*" />
                     </ui:DataGrid.Columns>
                 </ui:DataGrid>
             </ui:Card>
