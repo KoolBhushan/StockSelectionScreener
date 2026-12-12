@@ -1,0 +1,401 @@
+<Page x:Class="FundamentalScreener.Presentation.Views.TradeJournalPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Trade Journal &amp; Portfolio"
+      ScrollViewer.VerticalScrollBarVisibility="Disabled">
+    <Grid Margin="20,12,20,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Portfolio KPI Strip -->
+        <UniformGrid Grid.Row="0" Columns="6" Margin="0,0,0,10">
+            <Border Margin="0,0,6,0" Padding="12" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#132D4A" Offset="0.0" />
+                        <GradientStop Color="#152338" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel>
+                    <ui:TextBlock Text="Deployed Capital" Foreground="#94A3B8" FontTypography="Caption" />
+                    <ui:TextBlock Text="{Binding DeployedCapitalDisplay}" FontTypography="Subtitle" Foreground="#F8FAFC" FontWeight="Bold" />
+                </StackPanel>
+            </Border>
+
+            <Border Margin="0,0,6,0" Padding="12" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#2E2212" Offset="0.0" />
+                        <GradientStop Color="#1C1B24" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel>
+                    <ui:TextBlock Text="Open Risk" Foreground="#94A3B8" FontTypography="Caption" />
+                    <ui:TextBlock Text="{Binding OpenRiskDisplay}" FontTypography="Subtitle" Foreground="#FBBF24" FontWeight="Bold" />
+                </StackPanel>
+            </Border>
+
+            <Border Margin="0,0,6,0" Padding="12" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#103842" Offset="0.0" />
+                        <GradientStop Color="#122430" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel>
+                    <ui:TextBlock Text="Unrealized P&amp;L" Foreground="#94A3B8" FontTypography="Caption" />
+                    <ui:TextBlock Text="{Binding UnrealizedPnLDisplay}" FontTypography="Subtitle" Foreground="#5EEAD4" FontWeight="Bold" />
+                </StackPanel>
+            </Border>
+
+            <Border Margin="0,0,6,0" Padding="12" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#14422D" Offset="0.0" />
+                        <GradientStop Color="#102924" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel>
+                    <ui:TextBlock Text="Realized P&amp;L" Foreground="#94A3B8" FontTypography="Caption" />
+                    <ui:TextBlock Text="{Binding RealizedPnLDisplay}" FontTypography="Subtitle" Foreground="#4ADE80" FontWeight="Bold" />
+                </StackPanel>
+            </Border>
+
+            <Border Margin="0,0,6,0" Padding="12" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#221B3A" Offset="0.0" />
+                        <GradientStop Color="#171826" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel>
+                    <ui:TextBlock Text="Win Rate" Foreground="#94A3B8" FontTypography="Caption" />
+                    <ui:TextBlock Text="{Binding WinRateDisplay}" FontTypography="Subtitle" Foreground="#F8FAFC" FontWeight="Bold" />
+                </StackPanel>
+            </Border>
+
+            <Border Padding="12" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#14233C" Offset="0.0" />
+                        <GradientStop Color="#171B26" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel>
+                    <ui:TextBlock Text="Profit Factor / Avg R" Foreground="#94A3B8" FontTypography="Caption" />
+                    <StackPanel Orientation="Horizontal">
+                        <ui:TextBlock Text="{Binding ProfitFactorDisplay}" FontTypography="Subtitle" Foreground="#F8FAFC" FontWeight="Bold" Margin="0,0,8,0" />
+                        <ui:TextBlock Text="{Binding AverageRDisplay}" FontTypography="BodyStrong" Foreground="#94A3B8" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Action & Filter Toolbar -->
+        <ui:Card Grid.Row="1" Margin="0,0,0,10" Padding="12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="145" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="210" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <ui:Button Grid.Column="0"
+                           Content="Refresh Live CMP"
+                           Appearance="Primary"
+                           Icon="{ui:SymbolIcon ArrowClockwise24}"
+                           Command="{Binding RefreshLivePricesCommand}"
+                           IsEnabled="{Binding IsBusy, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
+                           Margin="0,0,8,0" />
+
+                <ui:Button Grid.Column="1"
+                           Content="New Trade"
+                           Appearance="Secondary"
+                           Icon="{ui:SymbolIcon Add24}"
+                           Command="{Binding OpenNewTradePanelCommand}"
+                           Margin="0,0,8,0" />
+
+                <ui:Button Grid.Column="2"
+                           Content="Log Exit"
+                           Appearance="Secondary"
+                           Icon="{ui:SymbolIcon ArrowExportUp24}"
+                           Command="{Binding OpenExitPanelCommand}"
+                           Margin="0,0,8,0" />
+
+                <ui:Button Grid.Column="3"
+                           Content="Trail Stop"
+                           Appearance="Secondary"
+                           Icon="{ui:SymbolIcon Shield24}"
+                           Command="{Binding OpenStopPanelCommand}"
+                           Margin="0,0,8,0" />
+
+                <ui:Button Grid.Column="4"
+                           ToolTip="Delete selected trade entry"
+                           Appearance="Secondary"
+                           Icon="{ui:SymbolIcon Delete24}"
+                           Command="{Binding DeleteSelectedTradeCommand}" />
+
+                <ComboBox Grid.Column="6"
+                          ItemsSource="{Binding StatusFilters}"
+                          SelectedItem="{Binding SelectedStatusFilter}"
+                          ToolTip="Filter by trade status" />
+
+                <ComboBox Grid.Column="8"
+                          ItemsSource="{Binding WatchlistFilters}"
+                          SelectedItem="{Binding SelectedWatchlistFilter}"
+                          ToolTip="Filter by fundamental watchlist" />
+
+                <ui:TextBox Grid.Column="10"
+                            Text="{Binding SearchFilter, UpdateSourceTrigger=PropertyChanged}"
+                            PlaceholderText="Search symbol..."
+                            Icon="{ui:SymbolIcon Search24}" />
+
+                <StackPanel Grid.Column="11" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <ui:ProgressRing IsIndeterminate="True"
+                                     Width="18"
+                                     Height="18"
+                                     Margin="0,0,8,0"
+                                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:TextBlock Text="{Binding StatusMessage}" Appearance="Secondary" VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </ui:Card>
+
+        <!-- Stop-Loss Alerts & Error Banners -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,8">
+            <ui:InfoBar Title="Stop-Loss Alert"
+                        Severity="Warning"
+                        Message="{Binding StopLossAlertMessage}"
+                        IsOpen="True"
+                        IsClosable="False"
+                        Visibility="{Binding StopLossAlertMessage, Converter={StaticResource StringNotEmptyToVisibility}}"
+                        Margin="0,0,0,6" />
+            <ui:InfoBar Title="Error"
+                        Severity="Error"
+                        Message="{Binding ErrorMessage}"
+                        IsOpen="True"
+                        IsClosable="False"
+                        Visibility="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyToVisibility}}" />
+        </StackPanel>
+
+        <!-- Collapsible Inline Action Panels (Exit / Trailing Stop / New Trade) -->
+        <StackPanel Grid.Row="3">
+            <!-- Log Exit / Partial Exit Panel -->
+            <Border Margin="0,0,0,10"
+                    Padding="14"
+                    CornerRadius="8"
+                    Background="#131B2E"
+                    BorderBrush="#334155"
+                    BorderThickness="1"
+                    Visibility="{Binding IsExitPanelOpen, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <ui:TextBlock Text="{Binding SelectedTrade.Trade.Symbol, StringFormat='Record Exit for {0}'}"
+                                  FontTypography="Subtitle"
+                                  Foreground="#5EEAD4"
+                                  Margin="0,0,0,8" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="190" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <ui:TextBlock Text="Exit Price (₹)" Foreground="#94A3B8" FontTypography="Caption" />
+                            <ui:TextBox Text="{Binding ExitPriceText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <ui:TextBlock Text="Exit Qty" Foreground="#94A3B8" FontTypography="Caption" />
+                            <ui:TextBox Text="{Binding ExitQuantityText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <ui:Button Grid.Column="4"
+                                   VerticalAlignment="Bottom"
+                                   Content="50% Qty"
+                                   Appearance="Secondary"
+                                   Command="{Binding SetHalfExitQuantityCommand}" />
+                        <StackPanel Grid.Column="6">
+                            <ui:TextBlock Text="Reason" Foreground="#94A3B8" FontTypography="Caption" />
+                            <ComboBox ItemsSource="{Binding ExitReasons}" SelectedItem="{Binding SelectedExitReason}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="8">
+                            <ui:TextBlock Text="Charges (₹)" Foreground="#94A3B8" FontTypography="Caption" />
+                            <ui:TextBox Text="{Binding ExitChargesText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="10">
+                            <ui:TextBlock Text="Notes" Foreground="#94A3B8" FontTypography="Caption" />
+                            <ui:TextBox Text="{Binding ExitNotesText, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Optional" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="12" Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <ui:Button Content="Cancel" Appearance="Secondary" Margin="0,0,6,0" Command="{Binding CancelExitPanelCommand}" />
+                            <ui:Button Content="Save Exit" Appearance="Primary" Icon="{ui:SymbolIcon Save24}" Command="{Binding SaveExitCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Update Trailing Stop Panel -->
+            <Border Margin="0,0,0,10"
+                    Padding="14"
+                    CornerRadius="8"
+                    Background="#131B2E"
+                    BorderBrush="#334155"
+                    BorderThickness="1"
+                    Visibility="{Binding IsStopPanelOpen, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <ui:TextBlock Text="{Binding SelectedTrade.Trade.Symbol, StringFormat='Update Trailing Stop-Loss for {0}:'}"
+                                  FontTypography="BodyStrong"
+                                  Foreground="#FBBF24"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,12,0" />
+                    <ui:TextBox Width="140"
+                                Text="{Binding NewStopLossText, UpdateSourceTrigger=PropertyChanged}"
+                                PlaceholderText="New Stop ₹"
+                                Margin="0,0,10,0" />
+                    <ui:Button Content="Cancel" Appearance="Secondary" Margin="0,0,6,0" Command="{Binding CancelStopPanelCommand}" />
+                    <ui:Button Content="Update Stop" Appearance="Primary" Icon="{ui:SymbolIcon Save24}" Command="{Binding SaveTrailingStopCommand}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Manual New Trade Panel -->
+            <Border Margin="0,0,0,10"
+                    Padding="14"
+                    CornerRadius="8"
+                    Background="#131B2E"
+                    BorderBrush="#334155"
+                    BorderThickness="1"
+                    Visibility="{Binding IsNewTradePanelOpen, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <ui:TextBlock Text="Log New Trade Entry" FontTypography="Subtitle" Foreground="#5EEAD4" Margin="0,0,0,8" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="105" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="85" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="105" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <ui:TextBlock Text="Symbol" Foreground="#94A3B8" FontTypography="Caption" />
+                            <ui:TextBox Text="{Binding NewSymbolText, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="INFY" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <ui:TextBlock Text="Company" Foreground="#94A3B8" FontTypography="Caption" />
+                            <ui:TextBox Text="{Binding NewCompanyNameText, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Infosys" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <ui:TextBlock Text="Watchlist" Foreground="#94A3B8" FontTypography="Caption" />
+                            <ComboBox ItemsSource="{Binding StrategyWatchlists}" SelectedItem="{Binding NewWatchlistName}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="6">
+                            <ui:TextBlock Text="TA Strategy" Foreground="#94A3B8" FontTypography="Caption" />
+                            <ComboBox ItemsSource="{Binding TechnicalStrategies}" SelectedItem="{Binding NewTechnicalStrategy}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="8">
+                            <ui:TextBlock Text="Entry (₹)" Foreground="#94A3B8" FontTypography="Caption" />
+                            <ui:TextBox Text="{Binding NewEntryPriceText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="10">
+                            <ui:TextBlock Text="Qty" Foreground="#94A3B8" FontTypography="Caption" />
+                            <ui:TextBox Text="{Binding NewQuantityText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="12">
+                            <ui:TextBlock Text="Stop (₹)" Foreground="#94A3B8" FontTypography="Caption" />
+                            <ui:TextBox Text="{Binding NewStopLossCreateText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="14" Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <ui:Button Content="Cancel" Appearance="Secondary" Margin="0,0,6,0" Command="{Binding CancelNewTradePanelCommand}" />
+                            <ui:Button Content="Save Trade" Appearance="Primary" Icon="{ui:SymbolIcon Save24}" Command="{Binding SaveNewTradeCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- Trades DataGrid -->
+        <ui:Card Grid.Row="4" Padding="0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <ui:DataGrid ItemsSource="{Binding FilteredTrades}"
+                         SelectedItem="{Binding SelectedTrade}"
+                         AutoGenerateColumns="False"
+                         IsReadOnly="True"
+                         CanUserAddRows="False"
+                         SelectionMode="Single"
+                         GridLinesVisibility="Horizontal"
+                         VerticalAlignment="Stretch"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                         ScrollViewer.CanContentScroll="True">
+                <ui:DataGrid.RowStyle>
+                    <Style TargetType="{x:Type DataGridRow}" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                        <Setter Property="Background" Value="{Binding Converter={StaticResource TradeRowBrush}}" />
+                        <Setter Property="Foreground" Value="#F8FAFC" />
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="#64748B" />
+                                <Setter Property="BorderThickness" Value="0,1,0,1" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="BorderBrush" Value="#38BDF8" />
+                                <Setter Property="BorderThickness" Value="2,1,1,1" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ui:DataGrid.RowStyle>
+                <ui:DataGrid.Columns>
+                    <DataGridTextColumn Header="Symbol" Binding="{Binding Trade.Symbol}" Width="105" />
+                    <DataGridTextColumn Header="Status" Binding="{Binding Trade.Status}" Width="115" />
+                    <DataGridTextColumn Header="Watchlist" Binding="{Binding Trade.WatchlistName}" Width="170" />
+                    <DataGridTextColumn Header="TA Strategy" Binding="{Binding Trade.TechnicalStrategy}" Width="175" />
+                    <DataGridTextColumn Header="Entry Date" Binding="{Binding Trade.EntryDateUtc, StringFormat=dd-MMM-yy}" Width="90" />
+                    <DataGridTextColumn Header="Rem / Qty" Width="85">
+                        <DataGridTextColumn.Binding>
+                            <MultiBinding StringFormat="{}{0} / {1}">
+                                <Binding Path="RemainingQuantity" />
+                                <Binding Path="Trade.Quantity" />
+                            </MultiBinding>
+                        </DataGridTextColumn.Binding>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Entry (₹)" Binding="{Binding Trade.EntryPrice, StringFormat=N1}" Width="90" />
+                    <DataGridTextColumn Header="Stop (₹)" Binding="{Binding Trade.CurrentStopLoss, StringFormat=N1}" Width="90" />
+                    <DataGridTextColumn Header="CMP (₹)" Binding="{Binding LatestPrice, StringFormat=N1, TargetNullValue=-}" Width="90" />
+                    <DataGridTextColumn Header="Unrealized (₹)" Binding="{Binding UnrealizedPnL, StringFormat=N0, TargetNullValue=-}" Width="110" />
+                    <DataGridTextColumn Header="Realized (₹)" Binding="{Binding RealizedPnL, StringFormat=N0}" Width="105" />
+                    <DataGridTextColumn Header="R-Mult" Binding="{Binding RealizedRMultiple, StringFormat=F2}" Width="75" />
+                </ui:DataGrid.Columns>
+            </ui:DataGrid>
+        </ui:Card>
+    </Grid>
+</Page>
