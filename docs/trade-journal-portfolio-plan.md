@@ -6,6 +6,22 @@
 
 ---
 
+## 0. UI Framework Decision: Current WPF vs. Avalonia Free Tier
+
+**Decision:** Stay on **WPF (.NET 10 + WPF-UI + ScottPlot)** for this feature; do **not** migrate to Avalonia Free Tier right now.
+
+| Criterion | Current WPF (.NET 10 + WPF-UI) | Avalonia Free Tier (MIT Core, $0) |
+|---|---|---|
+| **Cost** | $0 (MIT / Free) | $0 (MIT Core), but **Pro Tier (€899/yr)** gates `TreeDataGrid`, Markdown Viewer, & Pro Charts |
+| **Trade Journal Grids** | Built-in `ui:DataGrid` already themed with gradient row highlighting | Basic `DataGrid` works, but flagship `TreeDataGrid` (great for grouped entry + partial exit rows) requires Pro |
+| **Charts (`ScottPlot`)** | `ScottPlot.WPF` already integrated & working | `ScottPlot.Avalonia` is free, but offers no advantage over `ScottPlot.WPF` on Windows |
+| **Markdown Guides** | Already working across 3 tabs (`Fundamental`, `Technical`, `Acronyms`) | Official Avalonia Markdown Viewer is Pro-only (would need a community package) |
+| **Cross-Platform** | Windows only | Windows, macOS, Linux |
+
+**Why this works well long-term:** Because `FundamentalScreener.Domain`, `FundamentalScreener.Application`, and `FundamentalScreener.Infrastructure` (including `journal.db` via `Microsoft.Data.Sqlite`) are pure cross-platform `.NET 10` libraries, if macOS/Linux support is ever needed later, an Avalonia UI project can be added alongside WPF with zero changes to the Trade Journal core.
+
+---
+
 ## 1. Goals & Core Capabilities
 
 1. **Log Actual Entries & Position Sizes**
