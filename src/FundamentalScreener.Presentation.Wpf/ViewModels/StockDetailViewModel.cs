@@ -19,6 +19,9 @@ public partial class StockDetailViewModel(
     private string? watchlistMessage;
 
     [ObservableProperty]
+    private string activeWatchlistName = "Quality Compounder";
+
+    [ObservableProperty]
     private string? aboutText;
 
     [ObservableProperty]
@@ -129,16 +132,21 @@ public partial class StockDetailViewModel(
         if (SelectedStock is null)
             return;
 
+        var watchlistName = string.IsNullOrWhiteSpace(ActiveWatchlistName)
+            ? "Quality Compounder"
+            : ActiveWatchlistName;
+
         var result = await saveToWatchlistHandler.HandleAsync(
             new SaveToWatchlistCommand(
                 SelectedStock.Symbol,
                 SelectedStock.Name,
                 SelectedStock.CompositeScore,
-                SelectedStock.Grade),
+                SelectedStock.Grade,
+                watchlistName),
             cancellationToken);
 
         WatchlistMessage = result.IsSuccess
-            ? $"Saved {SelectedStock.Name} ({SelectedStock.Symbol}) to Watchlist."
+            ? $"Saved {SelectedStock.Name} ({SelectedStock.Symbol}) to '{watchlistName}' watchlist."
             : result.Errors.FirstOrDefault()?.Message;
     }
 

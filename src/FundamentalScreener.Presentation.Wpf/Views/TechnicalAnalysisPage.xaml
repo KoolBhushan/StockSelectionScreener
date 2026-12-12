@@ -105,9 +105,28 @@
                 <ColumnDefinition Width="78*" />
             </Grid.ColumnDefinitions>
 
-            <!-- Left: Watchlist Results (Symbol & CMP only) -->
+            <!-- Left: Strategy Watchlist Selector + Watchlist Grid (Symbol & CMP only) -->
             <ui:Card Grid.Column="0" Padding="0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
-                <ui:DataGrid ItemsSource="{Binding Results}"
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Padding="8,8,8,6" BorderBrush="#1FFFFFFF" BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <ui:TextBlock Text="Strategy Watchlist"
+                                          Foreground="#94A3B8"
+                                          FontTypography="Caption"
+                                          Margin="2,0,0,4" />
+                            <ComboBox ItemsSource="{Binding WatchlistNames}"
+                                      SelectedItem="{Binding SelectedWatchlistName}"
+                                      ToolTip="Each fundamental strategy has its own watchlist" />
+                        </StackPanel>
+                    </Border>
+
+                    <ui:DataGrid Grid.Row="1"
+                                 ItemsSource="{Binding Results}"
                              SelectedItem="{Binding SelectedStock}"
                              AutoGenerateColumns="False"
                              IsReadOnly="True"
@@ -140,6 +159,7 @@
                         <DataGridTextColumn Header="CMP (₹)" Binding="{Binding Indicators.LatestPrice, StringFormat=N1, TargetNullValue=NA}" Width="0.85*" />
                     </ui:DataGrid.Columns>
                 </ui:DataGrid>
+                </Grid>
             </ui:Card>
 
             <!-- Right: Indicator Cards + Interactive Chart + Strategy Rules & Position Sizer -->

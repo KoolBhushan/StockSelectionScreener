@@ -277,6 +277,7 @@ public partial class ScreenerViewModel : ObservableObject
     partial void OnSelectedStockChanged(StockResultDto? value)
     {
         _detailViewModel.SelectedStock = value;
+        _detailViewModel.ActiveWatchlistName = SelectedStrategy?.Name ?? "Quality Compounder";
     }
 
     [RelayCommand(IncludeCancelCommand = true)]
@@ -360,17 +361,19 @@ public partial class ScreenerViewModel : ObservableObject
         }
 
         ErrorMessage = null;
+        var watchlistName = SelectedStrategy?.Name ?? "Quality Compounder";
         var result = await _saveToWatchlistHandler.HandleAsync(
             new SaveToWatchlistCommand(
                 SelectedStock.Symbol,
                 SelectedStock.Name,
                 SelectedStock.CompositeScore,
-                SelectedStock.Grade),
+                SelectedStock.Grade,
+                watchlistName),
             cancellationToken);
 
         if (result.IsSuccess)
         {
-            SuccessMessage = $"Saved {SelectedStock.Name} ({SelectedStock.Symbol}) to Technical Analysis Watchlist.";
+            SuccessMessage = $"Saved {SelectedStock.Name} ({SelectedStock.Symbol}) to '{watchlistName}' watchlist.";
         }
         else
         {

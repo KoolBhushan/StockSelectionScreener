@@ -10,6 +10,7 @@ using FundamentalScreener.Application.Features.Guides;
 using FundamentalScreener.Application.Features.Screening;
 using FundamentalScreener.Application.Features.Technicals;
 using FundamentalScreener.Application.Features.Watchlist;
+using FundamentalScreener.Domain.Entities;
 using FundamentalScreener.Domain.Enums;
 using FundamentalScreener.Domain.ValueObjects;
 using Microsoft.Extensions.Logging;
@@ -30,6 +31,17 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
 
     private IReadOnlyList<WatchlistItem> _watchlistItems = [];
     private bool _tooltipsLoaded;
+    private bool _suppressWatchlistSwitch;
+    private string? _loadedWatchlistName;
+
+    [ObservableProperty]
+    private ObservableCollection<string> watchlistNames =
+    [
+        .. ScreeningStrategy.Presets.Select(p => p.Name)
+    ];
+
+    [ObservableProperty]
+    private string selectedWatchlistName = WatchlistDefaults.DefaultWatchlistName;
 
     public IReadOnlyList<TechnicalStrategyOption> StrategyOptions { get; } =
     [
@@ -150,6 +162,7 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
 
         // 3. Otherwise set stub; StockDetailPage.Loaded will fetch & score full metrics from Screener.in.
 
+        _detailViewModel.ActiveWatchlistName = SelectedWatchlistName;
         _detailViewModel.SelectedStock = new StockResultDto(
             Rank: 0,
             Symbol: SelectedStock.Symbol,
@@ -189,33 +202,103 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     partial void OnPortfolioCapitalTextChanged(string value) => RecalculatePositionSize();
     partial void OnRiskPercentTextChanged(string value) => RecalculatePositionSize();
 
+    partial void OnSelectedWatchlistNameChanged(string value)
+    {
+        if (_suppressWatchlistSwitch || string.IsNullOrWhiteSpace(value))
+            return;
+
+        _ = SwitchWatchlistAsync(value);
+    }
+
+    private async Task SwitchWatchlistAsync(string watchlistName)
+    {
+        try
+        {
+            ErrorMessage = null;
+            _watchlistItems = await _getWatchlistHandler.HandleAsync(watchlistName, CancellationToken.None);
+            _loadedWatchlistName = watchlistName;
+            Results.Clear();
+            SelectedStock = null;
+
+            if (_watchlistItems.Count > 0)
+            {
+                await ExecuteScanAsync(_watchlistItems, bypassCache: false, CancellationToken.None);
+            }
+            else
+            {
+                StatusMessage = $"'{watchlistName}' watchlist is empty. Save stocks from Stock Screener or enter a symbol above.";
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed switching watchlist to {WatchlistName}", watchlistName);
+            ErrorMessage = $"Could not load '{watchlistName}' watchlist: {ex.Message}";
+        }
+    }
+
+    private async Task RefreshWatchlistNamesAsync(CancellationToken cancellationToken)
+    {
+        var savedNames = await _getWatchlistHandler.GetWatchlistNamesAsync(cancellationToken);
+        var combined = ScreeningStrategy.Presets.Select(p => p.Name)
+            .Concat(_screenerViewModel.Strategies.Select(s => s.Name))
+            .Concat(savedNames)
+            .Where(n => !string.IsNullOrWhiteSpace(n))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        _suppressWatchlistSwitch = true;
+        try
+        {
+            var current = SelectedWatchlistName;
+            WatchlistNames = new ObservableCollection<string>(combined);
+            if (!WatchlistNames.Contains(current, StringComparer.OrdinalIgnoreCase))
+            {
+                SelectedWatchlistName = WatchlistNames.FirstOrDefault() ?? WatchlistDefaults.DefaultWatchlistName;
+            }
+        }
+        finally
+        {
+            _suppressWatchlistSwitch = false;
+        }
+    }
+
     [RelayCommand]
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
         await LoadTooltipsAsync(cancellationToken);
-        _watchlistItems = await _getWatchlistHandler.HandleAsync(cancellationToken);
+        await RefreshWatchlistNamesAsync(cancellationToken);
+        _watchlistItems = await _getWatchlistHandler.HandleAsync(SelectedWatchlistName, cancellationToken);
 
-        if (_watchlistItems.Count > 0 && Results.Count == 0 && !IsBusy)
+        var watchlistChanged = !string.Equals(_loadedWatchlistName, SelectedWatchlistName, StringComparison.OrdinalIgnoreCase)
+            || !_watchlistItems.Select(w => w.Symbol).OrderBy(s => s, StringComparer.OrdinalIgnoreCase)
+                .SequenceEqual(Results.Select(r => r.Symbol).OrderBy(s => s, StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
+        if (_watchlistItems.Count > 0 && (Results.Count == 0 || watchlistChanged) && !IsBusy)
         {
+            _loadedWatchlistName = SelectedWatchlistName;
             await ExecuteScanAsync(_watchlistItems, bypassCache: false, cancellationToken);
         }
         else if (_watchlistItems.Count == 0)
         {
-            StatusMessage = "Watchlist is empty. Save stocks from Stock Screener or enter a symbol above.";
+            _loadedWatchlistName = SelectedWatchlistName;
+            Results.Clear();
+            SelectedStock = null;
+            StatusMessage = $"'{SelectedWatchlistName}' watchlist is empty. Save stocks from Stock Screener or enter a symbol above.";
         }
     }
 
     [RelayCommand(IncludeCancelCommand = true)]
     private async Task ScanWatchlistAsync(CancellationToken cancellationToken)
     {
-        _watchlistItems = await _getWatchlistHandler.HandleAsync(cancellationToken);
+        _watchlistItems = await _getWatchlistHandler.HandleAsync(SelectedWatchlistName, cancellationToken);
+        _loadedWatchlistName = SelectedWatchlistName;
         await ExecuteScanAsync(_watchlistItems, bypassCache: false, cancellationToken);
     }
 
     [RelayCommand]
     private async Task RefreshScanAsync(CancellationToken cancellationToken)
     {
-        _watchlistItems = await _getWatchlistHandler.HandleAsync(cancellationToken);
+        _watchlistItems = await _getWatchlistHandler.HandleAsync(SelectedWatchlistName, cancellationToken);
+        _loadedWatchlistName = SelectedWatchlistName;
         if (_watchlistItems.Count == 0 && SelectedStock is not null)
         {
             var adHoc = new WatchlistItem(SelectedStock.Symbol, SelectedStock.Name, SelectedStock.FundamentalScore, SelectedStock.FundamentalGrade, DateTimeOffset.UtcNow);
@@ -247,7 +330,7 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
             return;
 
         var symbol = SelectedStock.Symbol;
-        var res = await _removeFromWatchlistHandler.HandleAsync(new RemoveFromWatchlistCommand(symbol), cancellationToken);
+        var res = await _removeFromWatchlistHandler.HandleAsync(new RemoveFromWatchlistCommand(symbol, SelectedWatchlistName), cancellationToken);
         if (res.IsSuccess && res.Value is not null)
         {
             _watchlistItems = res.Value;
@@ -257,7 +340,7 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
                 Results.Remove(toRemove);
                 SelectedStock = Results.FirstOrDefault();
             }
-            StatusMessage = $"Removed {symbol} from watchlist.";
+            StatusMessage = $"Removed {symbol} from '{SelectedWatchlistName}' watchlist.";
         }
     }
 
