@@ -11,7 +11,9 @@ public sealed record CompanyEnrichmentData(
     decimal? PledgedPct,
     decimal? LatestQuarterPatCr,
     IReadOnlyList<string> Pros,
-    IReadOnlyList<string> Cons);
+    IReadOnlyList<string> Cons,
+    string? About = null,
+    string? Sector = null);
 
 /// <summary>
 /// Port for fetching fundamental stock screening data from an external provider.

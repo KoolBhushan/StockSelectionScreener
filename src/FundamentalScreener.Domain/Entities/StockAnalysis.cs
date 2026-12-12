@@ -16,6 +16,8 @@ public sealed class StockAnalysis
     public string Symbol { get; }
     public string Name { get; }
     public string CompanyUrl { get; }
+    public string? About { get; private set; }
+    public string? Sector { get; private set; }
     public FundamentalMetrics Metrics { get; private set; }
     public ScoreBreakdown? Score { get; private set; }
     public IReadOnlyList<string> Pros => _pros.AsReadOnly();
@@ -48,7 +50,9 @@ public sealed class StockAnalysis
         decimal? pledgedPct,
         decimal? latestQuarterPatCr,
         IEnumerable<string> pros,
-        IEnumerable<string> cons)
+        IEnumerable<string> cons,
+        string? about = null,
+        string? sector = null)
     {
         Metrics = Metrics with
         {
@@ -57,6 +61,12 @@ public sealed class StockAnalysis
             PledgedPct = pledgedPct ?? Metrics.PledgedPct,
             LatestQuarterPatCr = latestQuarterPatCr ?? Metrics.LatestQuarterPatCr
         };
+
+        if (!string.IsNullOrWhiteSpace(about))
+            About = about.Trim();
+
+        if (!string.IsNullOrWhiteSpace(sector))
+            Sector = sector.Trim();
 
         _pros.Clear();
         _pros.AddRange(pros.Where(p => !string.IsNullOrWhiteSpace(p)));

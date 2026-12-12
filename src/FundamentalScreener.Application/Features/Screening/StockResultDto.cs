@@ -35,4 +35,6 @@ public sealed record StockResultDto(
     decimal? LatestQuarterPatCr,
     bool IsEnriched,
     IReadOnlyList<string> Pros,
-    IReadOnlyList<string> Cons);
+    IReadOnlyList<string> Cons,
+    string? About = null,
+    string? Sector = null);

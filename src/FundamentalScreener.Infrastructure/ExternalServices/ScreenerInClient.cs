@@ -327,13 +327,36 @@ public sealed partial class ScreenerInClient(
             .Where(t => !string.IsNullOrWhiteSpace(t))
             .ToList() ?? [];
 
+        var aboutNode = doc.DocumentNode.SelectSingleNode("//div[contains(@class,'about')]");
+        string? about = null;
+        if (aboutNode is not null)
+        {
+            var rawAbout = HtmlEntity.DeEntitize(aboutNode.InnerText);
+            about = CitationRegex().Replace(rawAbout, string.Empty);
+            about = WhitespaceRegex().Replace(about, " ").Trim();
+            if (string.IsNullOrWhiteSpace(about))
+                about = null;
+        }
+
+        var sectorLinks = doc.DocumentNode.SelectNodes("//section[@id='peers']//p[contains(@class,'sub')]//a");
+        string? sector = null;
+        if (sectorLinks is not null && sectorLinks.Count > 0)
+        {
+            var parts = sectorLinks
+                .Select(a => HtmlEntity.DeEntitize(a.InnerText).Trim())
+                .Where(s => !string.IsNullOrWhiteSpace(s));
+            sector = string.Join(" · ", parts);
+        }
+
         return new CompanyEnrichmentData(
             cfoToPat5Yr,
             promoterPct,
             pledgedPct,
             latestQuarterPatCr,
             pros.AsReadOnly(),
-            cons.AsReadOnly());
+            cons.AsReadOnly(),
+            about,
+            sector);
     }
 
     private static List<decimal> ExtractRowSeries(
@@ -405,4 +428,10 @@ public sealed partial class ScreenerInClient(
 
     [GeneratedRegex(@"/company/([^/]+)/", RegexOptions.IgnoreCase)]
     private static partial Regex CompanySlugRegex();
+
+    [GeneratedRegex(@"\[\d+\]")]
+    private static partial Regex CitationRegex();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex WhitespaceRegex();
 }

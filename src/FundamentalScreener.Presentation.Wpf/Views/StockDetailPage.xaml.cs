@@ -12,5 +12,6 @@ public partial class StockDetailPage : Page
     {
         DataContext = viewModel;
         InitializeComponent();
+        Loaded += async (_, _) => await viewModel.LoadOverviewCommand.ExecuteAsync(null);
     }
 }

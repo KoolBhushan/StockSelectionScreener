@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddTransient<SaveCustomStrategyHandler>();
         services.AddTransient<DeleteCustomStrategyHandler>();
         services.AddTransient<RunScreenHandler>();
+        services.AddTransient<GetCompanyOverviewHandler>();
         services.AddTransient<ExportReportHandler>();
         services.AddTransient<GetGuideHandler>();
         services.AddTransient<GetAcronymDefinitionsHandler>();

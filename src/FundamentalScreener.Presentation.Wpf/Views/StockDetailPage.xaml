@@ -23,6 +23,10 @@
 
                         <StackPanel Grid.Column="0">
                             <ui:TextBlock Text="{Binding SelectedStock.Name}" FontTypography="Title" />
+                            <ui:TextBlock Text="{Binding SectorText}"
+                                          Appearance="Secondary"
+                                          Visibility="{Binding SectorText, Converter={StaticResource StringNotEmptyToVisibility}}"
+                                          Margin="0,2,0,0" />
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                 <ui:TextBlock Text="{Binding SelectedStock.Symbol}" Appearance="Secondary" Margin="0,0,16,0" />
                                 <ui:TextBlock Text="{Binding SelectedStock.CurrentPrice, StringFormat='CMP: ₹{0:N1}'}" Margin="0,0,16,0" />
@@ -35,6 +39,25 @@
                             <ui:TextBlock Text="{Binding SelectedStock.CompositeScore, StringFormat='Score: {0:F1} / 100'}" Appearance="Secondary" />
                         </StackPanel>
                     </Grid>
+                </ui:Card>
+
+                <!-- About the Company -->
+                <ui:TextBlock Text="About the Company"
+                              FontTypography="Subtitle"
+                              Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                              Margin="0,0,0,8" />
+                <ui:Card Margin="0,0,0,16" Padding="16">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding IsLoadingOverview, Converter={StaticResource BoolToVisibility}}">
+                            <ui:ProgressRing IsIndeterminate="True" Width="18" Height="18" Margin="0,0,8,0" />
+                            <ui:TextBlock Text="Loading company description from Screener.in..." Appearance="Secondary" />
+                        </StackPanel>
+                        <ui:TextBlock Text="{Binding AboutText, TargetNullValue='No description loaded yet.'}"
+                                      TextWrapping="Wrap"
+                                      LineHeight="22"
+                                      Visibility="{Binding IsLoadingOverview, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                    </StackPanel>
                 </ui:Card>
 
                 <!-- 6-Dimension Score Breakdown -->
@@ -134,7 +157,7 @@
                     <ui:Card Grid.Column="0" Padding="14">
                         <StackPanel>
                             <ui:TextBlock Text="Screener.in Pros" FontTypography="BodyStrong" Margin="0,0,0,8" />
-                            <ItemsControl ItemsSource="{Binding SelectedStock.Pros}">
+                            <ItemsControl ItemsSource="{Binding ProsList}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <ui:TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,0,0,4" />
@@ -147,7 +170,7 @@
                     <ui:Card Grid.Column="2" Padding="14">
                         <StackPanel>
                             <ui:TextBlock Text="Screener.in Cons" FontTypography="BodyStrong" Margin="0,0,0,8" />
-                            <ItemsControl ItemsSource="{Binding SelectedStock.Cons}">
+                            <ItemsControl ItemsSource="{Binding ConsList}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <ui:TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,0,0,4" />

@@ -75,7 +75,9 @@ public sealed class RunScreenHandler(
                         enrichment.PledgedPct,
                         enrichment.LatestQuarterPatCr,
                         enrichment.Pros,
-                        enrichment.Cons);
+                        enrichment.Cons,
+                        enrichment.About,
+                        enrichment.Sector);
 
                     stock.ApplyScore(scoringService.Score(stock.Metrics, query.Weights));
                 }
@@ -125,6 +127,8 @@ public sealed class RunScreenHandler(
             LatestQuarterPatCr: m.LatestQuarterPatCr,
             IsEnriched: stock.IsEnriched,
             Pros: stock.Pros,
-            Cons: stock.Cons);
+            Cons: stock.Cons,
+            About: stock.About,
+            Sector: stock.Sector);
     }
 }
