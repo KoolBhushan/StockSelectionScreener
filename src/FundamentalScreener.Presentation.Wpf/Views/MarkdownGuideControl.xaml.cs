@@ -57,7 +57,6 @@ public partial class MarkdownGuideControl : UserControl
         MarkdownViewer.Document = doc;
         _allTocItems = toc;
         ApplyTocFilter();
-        PageScrollViewer.ScrollToTop();
     }
 
     private void ApplyTocFilter()

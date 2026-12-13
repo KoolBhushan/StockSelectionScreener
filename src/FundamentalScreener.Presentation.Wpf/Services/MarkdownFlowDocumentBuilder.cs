@@ -51,7 +51,7 @@ public static class MarkdownFlowDocumentBuilder
             FontFamily = new FontFamily("Segoe UI"),
             FontSize = 14,
             Foreground = TextPrimaryBrush,
-            PagePadding = new Thickness(0),
+            PagePadding = new Thickness(56, 44, 56, 56),
             ColumnWidth = double.PositiveInfinity
         };
 
