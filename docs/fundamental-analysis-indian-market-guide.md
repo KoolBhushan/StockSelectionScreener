@@ -176,3 +176,61 @@ Before investing in any Indian stock, evaluate it across **6 core pillars**:
   - **Secular Compounder:** Grows steadily across economic ups and downs.
   - **Cyclical:** Profits swing sharply with commodity prices, interest rates, or capex cycles.
 - **Indian Example:** **Asian Paints / TCS / Pidilite** are secular compounders; **CPCL (refining), Hindalco / Vedanta (metals), and Shipping** are cyclicals—where low trailing P/E often marks a *peak*, not a bottom.
+
+
+---
+
+## 5. The 11 Fundamental Screening Strategies in This App
+
+Each built-in preset in **Stock Screener** has its own dedicated watchlist so you can screen, score (`0–100`, Grade `A+` to `D`), and track candidates separately.
+
+### 1. Quality Compounder
+- **Goal:** Own durable, high-ROCE franchises with low leverage and reasonable valuation for long-term wealth compounding.
+- **Key Screener Filters:** `MCap > ₹5,000 Cr`, `5Y Sales CAGR > 10%`, `5Y Profit CAGR > 12%`, `ROE > 18%`, `ROCE > 18%`, `D/E < 0.3`, `Promoter > 40%`, `Pledge < 5%`, `Current Ratio > 1.2`, `P/E < 50`.
+- **Watch Out For:** Overpaying during market euphoria if P/E approaches `45–50×` while growth slows.
+
+### 2. High Growth
+- **Goal:** Capture fast-growing mid/large caps with strong earnings expansion.
+- **Key Screener Filters:** `MCap > ₹1,000 Cr`, `5Y Sales CAGR > 15%`, `5Y Profit CAGR > 18%`, `ROE > 15%`, `ROCE > 15%`, `D/E < 1.0`, `Promoter > 35%`, `Pledge < 15%`.
+- **Watch Out For:** Margin compression or rising debt used to fund rapid expansion.
+
+### 3. Deep Value
+- **Goal:** Find statistically cheap, cash-generative businesses trading below intrinsic worth.
+- **Key Screener Filters:** `MCap > ₹500 Cr`, `P/E < 15`, `P/B < 2`, `ROE > 12%`, `ROCE > 12%`, `Dividend Yield > 1.5%`, `D/E < 0.5`, `Promoter > 45%`, `Current Ratio > 1.5`.
+- **Watch Out For:** Cyclical/commodity peaks where trailing P/E looks artificially low right before earnings drop.
+
+### 4. Dividend Yield
+- **Goal:** Generate steady passive income from mature, cash-rich businesses with low leverage.
+- **Key Screener Filters:** `MCap > ₹2,000 Cr`, `Dividend Yield > 2%`, `ROE > 12%`, `D/E < 0.5`, `5Y Profit CAGR > 5%`, `Promoter > 40%`, `Pledge < 10%`, `Current Ratio > 1.2`.
+- **Watch Out For:** One-off special dividends or PSU policy shifts.
+
+### 5. All-Rounder
+- **Goal:** Balanced blend of growth, capital efficiency, valuation discipline, and governance.
+- **Key Screener Filters:** `MCap > ₹1,000 Cr`, `5Y Sales CAGR > 10%`, `5Y Profit CAGR > 12%`, `ROE > 15%`, `ROCE > 15%`, `D/E < 0.5`, `Promoter > 40%`, `Pledge < 10%`, `P/E < 30`, `Current Ratio > 1.2`.
+
+### 6. GARP (Growth at Reasonable Price)
+- **Goal:** Combine strong 5-year compounding and multi-year ROCE consistency with valuation discipline via `PEG Ratio`.
+- **Key Screener Filters:** `MCap > ₹1,000 Cr`, `5Y Sales > 15%`, `5Y Profit > 18%`, `5Y Avg ROCE > 18%`, `ROCE > 18%`, `0 < PEG < 1.5`, `D/E < 0.4`, `ICR > 5`, `Promoter > 45%`, `Pledge < 2%`, `5Y FCF > 0`.
+- **Best Paired With:** **Long-Term (Stage 2)** or **50-SMA Pullback** technical entries.
+
+### 7. Coffee Can Compounders
+- **Goal:** Build a 10-year "buy and hold" core portfolio of proven moat businesses.
+- **Key Screener Filters:** `MCap > ₹3,000 Cr`, `10Y Sales > 10%`, `10Y Profit > 12%`, `10Y Avg ROCE > 15%`, `ROCE > 18%`, `D/E < 0.2`, `Promoter > 50%`, `Pledge = 0%`, `5Y FCF > 0`, `P/E < 55`.
+
+### 8. Earnings Acceleration
+- **Goal:** Catch businesses showing **current** quarterly revenue and profit momentum alongside strong operating margins.
+- **Key Screener Filters:** `MCap > ₹1,000 Cr`, `YoY Qtr Sales > 15%`, `YoY Qtr Profit > 25%`, `3Y Profit > 15%`, `ROCE > 18%`, `OPM > 12%`, `D/E < 0.5`, `Promoter > 45%`, `Pledge < 5%`, `CFO last year > 0`, `P/E < 40`.
+- **Best Paired With:** **Swing: 20-EMA Pullback** or **Volatility Squeeze Breakout**.
+
+### 9. Debt-Free Cash Machines
+- **Goal:** Own capital-light, zero-pledge companies converting profits directly into free cash flow.
+- **Key Screener Filters:** `MCap > ₹1,500 Cr`, `D/E < 0.1`, `5Y FCF > 0`, `CFO last year > 0`, `ROCE > 22%`, `ROE > 18%`, `5Y Sales > 10%`, `5Y Profit > 12%`, `Promoter > 50%`, `Pledge = 0%`, `P/E < 45`.
+
+### 10. Anti-Trap Value
+- **Goal:** Upgrade traditional value investing by requiring EV/EBITDA discipline, positive current-quarter profit growth, and multi-year ROCE consistency.
+- **Key Screener Filters:** `MCap > ₹1,000 Cr`, `P/E < 18`, `EV/EBITDA < 11`, `YoY Qtr Profit > 12%`, `ROCE > 15%`, `5Y Avg ROCE > 14%`, `D/E < 0.5`, `CFO last year > 0`, `Promoter > 45%`, `Pledge < 5%`.
+
+### 11. Emerging Leaders
+- **Goal:** Spot high-growth mid and small caps (`₹500–₹15,000 Cr`) with clean balance sheets and strong promoter skin-in-the-game.
+- **Key Screener Filters:** `MCap ₹500–₹15,000 Cr`, `5Y Sales > 18%`, `5Y Profit > 22%`, `YoY Qtr Profit > 15%`, `ROCE > 20%`, `D/E < 0.35`, `ICR > 5`, `Promoter > 50%`, `Pledge = 0%`, `3Y FCF > 0`, `0 < PEG < 1.5`.
+- **Watch Out For:** Higher volatility — always enforce strict `1%` portfolio risk position sizing.

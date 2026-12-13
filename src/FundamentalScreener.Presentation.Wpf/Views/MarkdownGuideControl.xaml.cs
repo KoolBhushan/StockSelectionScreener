@@ -11,6 +11,9 @@ namespace FundamentalScreener.Presentation.Views;
 
 public partial class MarkdownGuideControl : UserControl
 {
+    private IReadOnlyList<GuideTocItem> _allTocItems = [];
+    private bool _isTocVisible = true;
+
     public MarkdownGuideControl()
     {
         InitializeComponent();
@@ -47,9 +50,41 @@ public partial class MarkdownGuideControl : UserControl
 
     private void RenderMarkdown()
     {
-        if (DataContext is GuideViewModelBase vm && !string.IsNullOrEmpty(vm.MarkdownContent))
+        if (DataContext is not GuideViewModelBase vm || string.IsNullOrEmpty(vm.MarkdownContent))
+            return;
+
+        var (doc, toc) = MarkdownFlowDocumentBuilder.BuildWithToc(vm.MarkdownContent);
+        MarkdownViewer.Document = doc;
+        _allTocItems = toc;
+        ApplyTocFilter();
+    }
+
+    private void ApplyTocFilter()
+    {
+        var filter = TocFilterBox.Text?.Trim();
+        TocListBox.ItemsSource = string.IsNullOrWhiteSpace(filter)
+            ? _allTocItems
+            : _allTocItems
+                .Where(i => i.Title.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+    }
+
+    private void TocFilterBox_OnTextChanged(object sender, TextChangedEventArgs e) => ApplyTocFilter();
+
+    private void TocListBox_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (TocListBox.SelectedItem is GuideTocItem item)
         {
-            MarkdownViewer.Document = MarkdownFlowDocumentBuilder.Build(vm.MarkdownContent);
+            item.TargetBlock.BringIntoView();
         }
+    }
+
+    private void ToggleTocButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        _isTocVisible = !_isTocVisible;
+        TocPanel.Visibility = _isTocVisible ? Visibility.Visible : Visibility.Collapsed;
+        TocColumn.Width = _isTocVisible ? new GridLength(265) : new GridLength(0);
+        TocSpacerColumn.Width = _isTocVisible ? new GridLength(12) : new GridLength(0);
+        ToggleTocButton.Content = _isTocVisible ? "Hide Contents" : "Show Contents";
     }
 }

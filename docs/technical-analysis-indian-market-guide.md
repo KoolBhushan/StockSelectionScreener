@@ -184,3 +184,97 @@
 #### 28. False Breakout (Bull Trap / Bear Trap)
 - **Description:** Price briefly pierces resistance (or support), triggers retail orders, and immediately snaps back inside the range on heavy volume.
 - **Indian Example:** Waiting for a **daily close** above resistance (rather than buying an intraday spike) and checking **delivery % / volume** filters out most Bull Traps in Indian mid-caps.
+
+
+---
+
+## 3. The 9 Technical Analysis Strategies in This App
+
+Every stock in your **Strategy Watchlist** can be evaluated against all **9 built-in technical strategies** across three trading horizons. Each strategy produces a rule-by-rule checklist, `BUY` / `WATCH` / `SELL / AVOID` signal, Suggested Stop-Loss, and `2R / 3R` targets.
+
+### A. Swing Trading Strategies (Days to 2–6 Weeks)
+
+#### 1. Swing: 20-EMA Pullback
+- **Setup:** Buy healthy pullbacks inside a confirmed Stage 2 uptrend rather than chasing extended candles.
+- **Rules:**
+  1. Uptrend structure: `Price > 50 SMA > 200 SMA`.
+  2. Price pulls back within `-2%` to `+3%` of the `20 EMA`.
+  3. `RSI(14)` sits in the healthy support zone (`40–58`).
+  4. Latest candle shows a bullish turn (`Close > Open` or `Close > Prior Close`).
+- **Stop & Exit:** Initial stop below the `20 EMA` or `1.5 × ATR`. Sell 50% at `2R` and trail the remainder on a daily close below `20 EMA`.
+
+#### 2. Swing: Volatility Squeeze Breakout
+- **Setup:** Catch explosive directional moves right as Bollinger Bands expand out of tight consolidation.
+- **Rules:**
+  1. Price is above `50 SMA`.
+  2. Bollinger Band width (`(Upper − Lower) ÷ Middle`) is tight (`< 10%`).
+  3. Price closes above the Upper Bollinger Band or `20-day High`.
+  4. Volume expansion `≥ 1.5×` 20-day average volume.
+- **Stop & Exit:** Stop below the `20-day Middle Band` (`20 SMA`) or `1.5 × ATR`. Trail with `20 EMA` after `2R`.
+
+#### 3. Swing: Fibonacci Golden Zone (`38.2%–61.8%`)
+- **Setup:** Buy controlled retracements inside an active uptrend at institutional Fibonacci support levels.
+- **Rules:**
+  1. Primary uptrend intact (`Price > 200 SMA` and `50 SMA > 200 SMA`).
+  2. Meaningful prior impulse leg (`≥ 10%` swing low to swing high over 60 bars).
+  3. Price retraces into the **Golden Zone** (`38.2%–61.8%` retracement).
+  4. `RSI(14)` holds constructive support (`38–62`) and latest candle turns bullish.
+- **Stop & Exit:** Stop below the `61.8%` retracement level (with small buffer). Target `2R / 3R` or prior swing high.
+
+#### 4. Swing: RSI Oversold Mean-Reversion
+- **Setup:** Catch sharp short-term flushes in structurally sound stocks (`Price > 200 SMA`) as momentum stabilizes.
+- **Rules:**
+  1. Long-term trend remains intact (`Price > 200 SMA`).
+  2. `RSI(14)` was oversold (`< 35`) and is now hooking upward (`RSI > 30` and `Close > Open` / higher close).
+  3. Price is near or below the Lower Bollinger Band.
+- **Stop & Exit:** Tight ATR/swing-low stop; book profits quickly at `20 EMA` / `50 SMA` mean-reversion or `2R`.
+
+---
+
+### B. Short-Term Positional Strategies (1 to 3 Months)
+
+#### 5. Short-Term: Stage 2 Trend Template (Minervini-Style)
+- **Setup:** Focus strictly on institutional Stage 2 leaders breaking into fresh multi-month strength.
+- **Rules:**
+  1. `Price > 50 SMA > 200 SMA` (aligned moving averages).
+  2. `200 SMA` is sloping upward (`200 SMA today > 200 SMA 20 bars ago`).
+  3. Price is within `15%` of its `52-Week High` and at least `25%` above its `52-Week Low`.
+  4. `MACD` histogram is positive or expanding.
+- **Stop & Exit:** Initial stop below `50 SMA` or `2 × ATR`; trail remaining shares on weekly/daily closes below `50 SMA`.
+
+#### 6. Short-Term: 50-SMA Bounce + MACD
+- **Setup:** Enter medium-term leaders as they test and bounce off institutional `50 SMA` support with fresh MACD momentum.
+- **Rules:**
+  1. `Price > 200 SMA` and `50 SMA > 200 SMA`.
+  2. Price is within `-2%` to `+4%` of `50 SMA`.
+  3. `MACD Line > Signal Line` (or bullish histogram turn).
+  4. `RSI(14)` between `42` and `65`.
+- **Stop & Exit:** Stop `1.5 × ATR` below `50 SMA`; trail with `50 SMA`.
+
+#### 7. Short-Term: Golden Cross & Momentum
+- **Setup:** Capture early-to-mid Stage 2 transitions when `50 SMA` crosses or leads above `200 SMA` on strong volume.
+- **Rules:**
+  1. `50 SMA > 200 SMA` (or bullish crossover within recent sessions).
+  2. `Price > 50 SMA` and `RSI(14) > 50`.
+  3. `MACD` bullish (`MACD > Signal`) with supportive volume (`Volume Ratio ≥ 1.0×`).
+- **Stop & Exit:** Stop below `50 SMA`; scale out at `2R / 3R` and trail with `50 SMA`.
+
+---
+
+### C. Long-Term Investment Strategies (3+ Months to Multi-Year)
+
+#### 8. Long-Term: Quality + Stage 2 Hybrid
+- **Setup:** Combine high fundamental conviction (`Score ≥ 65` / `Grade B+` or better) with a confirmed technical Stage 2 uptrend so you don't sit in dead-money value traps.
+- **Rules:**
+  1. Strong Fundamentals (`Fundamental Score ≥ 65` if screened).
+  2. `Price > 200 SMA` and `50 SMA > 200 SMA`.
+  3. `RSI(14)` in healthy accumulation zone (`40–70` — not parabolic).
+- **Stop & Exit:** Wide structural stop below `200 SMA` (`~2.5 × ATR`); hold as long as fundamentals and `200 SMA` structure stay intact.
+
+#### 9. Long-Term: 200-SMA Reclaim
+- **Setup:** Spot fundamentally strong businesses transitioning out of **Stage 1 Basing** back above their `200 SMA`.
+- **Rules:**
+  1. Price has reclaimed and closed above `200 SMA` (within `0%` to `+8%` above `200 SMA`).
+  2. `20 EMA > 50 SMA` or `Price > 50 SMA` showing early accumulation.
+  3. `RSI(14) > 50` confirming buyer control.
+- **Stop & Exit:** Stop `2 × ATR` below `200 SMA`; exit if price fails and closes back below `200 SMA` on heavy volume.
