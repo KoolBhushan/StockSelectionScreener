@@ -166,7 +166,7 @@
             <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="0,0,6,16">
                     <!-- Indicator KPI Strip -->
-                    <UniformGrid Columns="6" Margin="0,0,0,10">
+                    <UniformGrid Rows="1" Margin="0,0,0,10">
                         <Border Margin="0,0,6,0" Padding="10" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -227,7 +227,7 @@
                                 <ui:TextBlock Text="{Binding SelectedStock.Indicators.Atr14, StringFormat=F1, TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                             </StackPanel>
                         </Border>
-                        <Border Padding="10" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                        <Border Margin="0,0,6,0" Padding="10" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                     <GradientStop Color="#152933" Offset="0.0" />
@@ -237,6 +237,32 @@
                             <StackPanel>
                                 <ui:TextBlock Text="Vol Ratio" Foreground="#94A3B8" FontTypography="Caption" />
                                 <ui:TextBlock Text="{Binding SelectedStock.Indicators.VolumeRatio, StringFormat={}{0:F2}x, TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                            </StackPanel>
+                        </Border>
+                        <Border Margin="0,0,6,0" Padding="10" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1"
+                                Visibility="{Binding HasNseQuoteMetrics, Converter={StaticResource BoolToVisibility}}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#102B2A" Offset="0.0" />
+                                    <GradientStop Color="#151D26" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <StackPanel>
+                                <ui:TextBlock Text="Delivery %" Foreground="#94A3B8" FontTypography="Caption" ToolTip="NSE Delivery Percentage (Institutional Accumulation)" />
+                                <ui:TextBlock Text="{Binding NseDeliveryPctDisplay}" FontTypography="BodyStrong" Foreground="#5EEAD4" />
+                            </StackPanel>
+                        </Border>
+                        <Border Padding="10" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1"
+                                Visibility="{Binding HasNseQuoteMetrics, Converter={StaticResource BoolToVisibility}}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#132D4A" Offset="0.0" />
+                                    <GradientStop Color="#152338" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <StackPanel>
+                                <ui:TextBlock Text="NSE VWAP" Foreground="#94A3B8" FontTypography="Caption" ToolTip="NSE Volume Weighted Average Price" />
+                                <ui:TextBlock Text="{Binding NseVwapDisplay}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                             </StackPanel>
                         </Border>
                     </UniformGrid>
@@ -467,8 +493,13 @@
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
-                                <ui:TextBlock Text="Best Signal Across All Strategies" Foreground="#94A3B8" FontTypography="Caption" />
+                                <ui:TextBlock Text="Best Signal &amp; NSE Swing Confirmation" Foreground="#94A3B8" FontTypography="Caption" />
                                 <ui:TextBlock Text="{Binding SelectedStock.BestSignalSummary, TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" TextWrapping="Wrap" />
+                                <ui:TextBlock Text="{Binding NseSwingConfirmation}"
+                                              Foreground="#5EEAD4"
+                                              FontTypography="Caption"
+                                              Margin="0,2,0,0"
+                                              Visibility="{Binding HasNseQuoteMetrics, Converter={StaticResource BoolToVisibility}}" />
                             </StackPanel>
                         </Grid>
                     </Border>

@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using FundamentalScreener.Application.Abstractions;
 using FundamentalScreener.Application.Features.Guides;
 using FundamentalScreener.Application.Features.Journal;
+using FundamentalScreener.Application.Features.Nse;
 using FundamentalScreener.Application.Features.Screening;
 using FundamentalScreener.Application.Features.Technicals;
 using FundamentalScreener.Application.Features.Watchlist;
@@ -28,6 +29,7 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     private readonly RunTechnicalScanHandler _runTechnicalScanHandler;
     private readonly GetAcronymDefinitionsHandler _getAcronymDefinitionsHandler;
     private readonly LogTradeEntryHandler _logTradeEntryHandler;
+    private readonly GetNseEnrichmentHandler _getNseEnrichmentHandler;
     private readonly StockDetailViewModel _detailViewModel;
     private readonly ScreenerViewModel _screenerViewModel;
     private readonly ILogger<TechnicalAnalysisViewModel> _logger;
@@ -139,12 +141,25 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
     [ObservableProperty]
     private string tradeNotesText = string.Empty;
 
+    [ObservableProperty]
+    private string nseDeliveryPctDisplay = "NA";
+
+    [ObservableProperty]
+    private string nseVwapDisplay = "NA";
+
+    [ObservableProperty]
+    private bool hasNseQuoteMetrics;
+
+    [ObservableProperty]
+    private string nseSwingConfirmation = "NA";
+
     public TechnicalAnalysisViewModel(
         GetWatchlistHandler getWatchlistHandler,
         RemoveFromWatchlistHandler removeFromWatchlistHandler,
         RunTechnicalScanHandler runTechnicalScanHandler,
         GetAcronymDefinitionsHandler getAcronymDefinitionsHandler,
         LogTradeEntryHandler logTradeEntryHandler,
+        GetNseEnrichmentHandler getNseEnrichmentHandler,
         StockDetailViewModel detailViewModel,
         ScreenerViewModel screenerViewModel,
         TechnicalPreferencesService preferencesService,
@@ -155,6 +170,7 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
         _runTechnicalScanHandler = runTechnicalScanHandler;
         _getAcronymDefinitionsHandler = getAcronymDefinitionsHandler;
         _logTradeEntryHandler = logTradeEntryHandler;
+        _getNseEnrichmentHandler = getNseEnrichmentHandler;
         _detailViewModel = detailViewModel;
         _screenerViewModel = screenerViewModel;
         PreferencesService = preferencesService;
@@ -225,7 +241,59 @@ public partial class TechnicalAnalysisViewModel : ObservableObject
         return true;
     }
 
-    partial void OnSelectedStockChanged(TechnicalResultDto? value) => RefreshActiveEvaluation();
+    partial void OnSelectedStockChanged(TechnicalResultDto? value)
+    {
+        RefreshActiveEvaluation();
+        NseDeliveryPctDisplay = "NA";
+        NseVwapDisplay = "NA";
+        NseSwingConfirmation = "NA";
+        HasNseQuoteMetrics = false;
+        if (value is not null)
+        {
+            _ = LoadSelectedNseEnrichmentAsync(value);
+        }
+    }
+
+    private async Task LoadSelectedNseEnrichmentAsync(TechnicalResultDto stock)
+    {
+        try
+        {
+            var result = await _getNseEnrichmentHandler.GetSnapshotAsync(stock.Symbol, CancellationToken.None);
+            if (SelectedStock is null || !SelectedStock.Symbol.Equals(stock.Symbol, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            if (result.IsSuccess && result.Value is { } nse)
+            {
+                NseDeliveryPctDisplay = nse.DeliveryPct.HasValue ? $"{nse.DeliveryPct.Value:F1}%" : "NA";
+                NseVwapDisplay = nse.Vwap.HasValue ? $"₹{nse.Vwap.Value:N1}" : "NA";
+                HasNseQuoteMetrics = nse.DeliveryPct.HasValue || nse.Vwap.HasValue;
+
+                var parts = new List<string>();
+                if (nse.DeliveryPct.HasValue)
+                {
+                    parts.Add(nse.DeliveryPct.Value >= 50m
+                        ? $"High Delivery ({nse.DeliveryPct.Value:F1}%)"
+                        : $"Delivery {nse.DeliveryPct.Value:F1}%");
+                }
+                if (nse.Vwap.HasValue && nse.Vwap.Value > 0m)
+                {
+                    parts.Add(stock.Indicators.LatestPrice >= nse.Vwap.Value
+                        ? "Price ≥ EOD VWAP"
+                        : "Price < EOD VWAP");
+                }
+                if (nse.IsDynamicBand)
+                    parts.Add("F&O Dynamic Band");
+                else if (nse.BandPct.HasValue)
+                    parts.Add($"±{nse.BandPct.Value:0}% Band");
+
+                NseSwingConfirmation = parts.Count > 0 ? string.Join(" • ", parts) : "NA";
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "NSE enrichment skipped for {Symbol}", stock.Symbol);
+        }
+    }
     partial void OnSelectedStrategyChanged(TechnicalStrategyOption value)
     {
         RefreshActiveEvaluation();

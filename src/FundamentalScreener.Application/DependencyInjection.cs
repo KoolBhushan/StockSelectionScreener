@@ -3,6 +3,7 @@
 
 using FundamentalScreener.Application.Features.Guides;
 using FundamentalScreener.Application.Features.Journal;
+using FundamentalScreener.Application.Features.Nse;
 using FundamentalScreener.Application.Features.Screening;
 using FundamentalScreener.Application.Features.Technicals;
 using FundamentalScreener.Application.Features.Watchlist;
@@ -36,6 +37,7 @@ public static class DependencyInjection
         services.AddTransient<UpdateTrailingStopHandler>();
         services.AddTransient<DeleteTradeHandler>();
         services.AddTransient<GetPortfolioSummaryHandler>();
+        services.AddTransient<GetNseEnrichmentHandler>();
         return services;
     }
 }

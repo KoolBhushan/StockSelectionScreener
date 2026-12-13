@@ -8,5 +8,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/FundamentalScreener.Domain.Tests/FundamentalScreener.Domain.Tests.csproj" />
     <Project Path="tests/FundamentalScreener.Application.Tests/FundamentalScreener.Application.Tests.csproj" />
+    <Project Path="tests/FundamentalScreener.Infrastructure.Tests/FundamentalScreener.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>
