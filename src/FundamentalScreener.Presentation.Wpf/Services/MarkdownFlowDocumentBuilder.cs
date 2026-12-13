@@ -11,6 +11,19 @@ using Markdig.Syntax.Inlines;
 
 namespace FundamentalScreener.Presentation.Services;
 
+public sealed record GuideTocItem(string Title, int Level, System.Windows.Documents.Block TargetBlock)
+{
+    public Thickness Indent => new((Math.Clamp(Level, 1, 3) - 1) * 12, 2, 0, 2);
+    public FontWeight Weight => Level == 1 ? FontWeights.SemiBold : FontWeights.Normal;
+    public double ItemFontSize => Level == 1 ? 13 : (Level == 2 ? 12.5 : 12);
+    public Brush ItemForeground => Level switch
+    {
+        1 => new SolidColorBrush(Color.FromRgb(96, 205, 255)),
+        2 => new SolidColorBrush(Color.FromRgb(226, 232, 240)),
+        _ => new SolidColorBrush(Color.FromRgb(148, 163, 184))
+    };
+}
+
 /// <summary>
 /// Converts Markdown text into a dark-themed WPF FlowDocument using Markdig.
 /// </summary>
@@ -29,34 +42,39 @@ public static class MarkdownFlowDocumentBuilder
     private static readonly Brush BorderBrush = Freeze(new SolidColorBrush(Color.FromRgb(64, 68, 78)));
     private static readonly Brush QuoteBackgroundBrush = Freeze(new SolidColorBrush(Color.FromRgb(36, 42, 52)));
 
-    public static FlowDocument Build(string markdown)
+    public static FlowDocument Build(string markdown) => BuildWithToc(markdown).Document;
+
+    public static (FlowDocument Document, IReadOnlyList<GuideTocItem> Toc) BuildWithToc(string markdown)
     {
         var doc = new FlowDocument
         {
             FontFamily = new FontFamily("Segoe UI"),
             FontSize = 14,
             Foreground = TextPrimaryBrush,
-            PagePadding = new Thickness(8, 8, 16, 24),
+            PagePadding = new Thickness(0),
             ColumnWidth = double.PositiveInfinity
         };
 
+        var toc = new List<GuideTocItem>();
         var parsed = Markdown.Parse(markdown ?? string.Empty, Pipeline);
         foreach (var block in parsed)
         {
-            var converted = ConvertBlock(block);
+            var converted = ConvertBlock(block, toc);
             if (converted is not null)
                 doc.Blocks.Add(converted);
         }
 
-        return doc;
+        return (doc, toc.AsReadOnly());
     }
 
-    private static System.Windows.Documents.Block? ConvertBlock(Markdig.Syntax.Block block)
+    private static System.Windows.Documents.Block? ConvertBlock(
+        Markdig.Syntax.Block block,
+        List<GuideTocItem>? toc = null)
     {
         switch (block)
         {
             case HeadingBlock heading:
-                return ConvertHeading(heading);
+                return ConvertHeading(heading, toc);
 
             case ParagraphBlock paragraph:
                 return ConvertParagraph(paragraph);
@@ -85,7 +103,7 @@ public static class MarkdownFlowDocumentBuilder
         }
     }
 
-    private static Paragraph ConvertHeading(HeadingBlock heading)
+    private static Paragraph ConvertHeading(HeadingBlock heading, List<GuideTocItem>? toc = null)
     {
         var (fontSize, topMargin, brush) = heading.Level switch
         {
@@ -104,7 +122,40 @@ public static class MarkdownFlowDocumentBuilder
         };
 
         AppendInlines(p.Inlines, heading.Inline);
+
+        if (toc is not null && heading.Level <= 3)
+        {
+            var title = ExtractPlainText(heading.Inline).Trim();
+            if (!string.IsNullOrWhiteSpace(title))
+                toc.Add(new GuideTocItem(title, heading.Level, p));
+        }
+
         return p;
+    }
+
+    private static string ExtractPlainText(ContainerInline? container)
+    {
+        if (container is null)
+            return string.Empty;
+
+        var sb = new System.Text.StringBuilder();
+        foreach (var inline in container)
+        {
+            switch (inline)
+            {
+                case LiteralInline lit:
+                    sb.Append(lit.Content.ToString());
+                    break;
+                case CodeInline code:
+                    sb.Append(code.Content);
+                    break;
+                case ContainerInline child:
+                    sb.Append(ExtractPlainText(child));
+                    break;
+            }
+        }
+
+        return sb.ToString();
     }
 
     private static Paragraph ConvertParagraph(ParagraphBlock paragraph)

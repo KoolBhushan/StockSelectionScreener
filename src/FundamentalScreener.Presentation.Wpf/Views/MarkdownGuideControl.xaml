@@ -5,6 +5,7 @@
     <Grid Margin="20,12,20,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -17,27 +18,172 @@
                     Visibility="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyToVisibility}}"
                     Margin="0,0,0,10" />
 
-        <ui:Card Grid.Row="1"
-                 Padding="12"
-                 VerticalAlignment="Stretch"
-                 VerticalContentAlignment="Stretch">
-            <Grid>
-                <RichTextBox x:Name="MarkdownViewer"
-                             IsReadOnly="True"
-                             IsDocumentEnabled="True"
+        <!-- Top Guide Bar -->
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <ui:Button x:Name="ToggleTocButton"
+                       Grid.Column="0"
+                       Content="Hide Contents"
+                       Appearance="Secondary"
+                       Icon="{ui:SymbolIcon TextBulletListLtr24}"
+                       Padding="10,5"
+                       Click="ToggleTocButton_OnClick" />
+
+            <Border Grid.Column="2"
+                    Padding="10,4"
+                    CornerRadius="6"
+                    Background="#141B2D"
+                    BorderBrush="#2A354D"
+                    BorderThickness="1"
+                    VerticalAlignment="Center">
+                <ui:TextBlock Text="A4 Page View (210 × 297 mm)"
+                              Foreground="#94A3B8"
+                              FontTypography="Caption" />
+            </Border>
+        </Grid>
+
+        <!-- Split View: Left = Table of Contents, Right = Centered A4 Sheet -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="TocColumn" Width="265" />
+                <ColumnDefinition x:Name="TocSpacerColumn" Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Table of Contents Sidebar -->
+            <Border x:Name="TocPanel"
+                    Grid.Column="0"
+                    Padding="12"
+                    CornerRadius="8"
+                    BorderBrush="#1FFFFFFF"
+                    BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#121A2B" Offset="0.0" />
+                        <GradientStop Color="#141824" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <ui:TextBlock Grid.Row="0"
+                                  Text="Table of Contents"
+                                  FontTypography="BodyStrong"
+                                  Foreground="#F8FAFC"
+                                  Margin="2,0,0,8" />
+
+                    <ui:TextBox x:Name="TocFilterBox"
+                                Grid.Row="1"
+                                PlaceholderText="Filter headings..."
+                                Icon="{ui:SymbolIcon Search24}"
+                                TextChanged="TocFilterBox_OnTextChanged"
+                                Margin="0,0,0,8" />
+
+                    <ListBox x:Name="TocListBox"
+                             Grid.Row="2"
                              Background="Transparent"
                              BorderThickness="0"
-                             VerticalScrollBarVisibility="Auto"
-                             HorizontalScrollBarVisibility="Auto"
-                             ScrollViewer.CanContentScroll="False" />
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             SelectionChanged="TocListBox_OnSelectionChanged">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="6,4" />
+                                <Setter Property="Cursor" Value="Hand" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Bd"
+                                                    Background="{TemplateBinding Background}"
+                                                    CornerRadius="4"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="#1E293B" />
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="#1E3A5F" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Title}"
+                                           Margin="{Binding Indent}"
+                                           FontWeight="{Binding Weight}"
+                                           FontSize="{Binding ItemFontSize}"
+                                           Foreground="{Binding ItemForeground}"
+                                           TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
 
-                <ui:ProgressRing IsIndeterminate="True"
-                                 Width="32"
-                                 Height="32"
-                                 HorizontalAlignment="Center"
-                                 VerticalAlignment="Center"
-                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
-            </Grid>
-        </ui:Card>
+            <!-- Outer Desk Canvas with Centered A4 Page -->
+            <Border Grid.Column="2"
+                    CornerRadius="8"
+                    Background="#0A0F1A"
+                    BorderBrush="#1FFFFFFF"
+                    BorderThickness="1">
+                <Grid>
+                    <ScrollViewer x:Name="PageScrollViewer"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  PanningMode="VerticalOnly">
+                        <!-- A4 Sheet: 210mm x 297mm @ 96 DPI = 794 x 1123 DIPs -->
+                        <Border Width="794"
+                                MinHeight="1123"
+                                HorizontalAlignment="Center"
+                                Margin="20,16,20,28"
+                                Padding="56,48,56,56"
+                                CornerRadius="4"
+                                BorderBrush="#2A354D"
+                                BorderThickness="1">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#161E2F" Offset="0.0" />
+                                    <GradientStop Color="#121826" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Effect>
+                                <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="4" Opacity="0.45" />
+                            </Border.Effect>
+
+                            <RichTextBox x:Name="MarkdownViewer"
+                                         IsReadOnly="True"
+                                         IsDocumentEnabled="True"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         VerticalScrollBarVisibility="Disabled"
+                                         HorizontalScrollBarVisibility="Disabled" />
+                        </Border>
+                    </ScrollViewer>
+
+                    <ui:ProgressRing IsIndeterminate="True"
+                                     Width="32"
+                                     Height="32"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"
+                                     Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </UserControl>
