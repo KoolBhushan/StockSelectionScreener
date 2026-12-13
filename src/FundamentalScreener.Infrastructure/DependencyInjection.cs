@@ -56,6 +56,21 @@ public static class DependencyInjection
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
         });
 
+        services.AddHttpClient<INseMarketDataClient, NseIndiaClient>(client =>
+            {
+                client.BaseAddress = new Uri("https://www.nseindia.com");
+                client.Timeout = TimeSpan.FromSeconds(15);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
+            })
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                CookieContainer = new CookieContainer(),
+                UseCookies = true,
+                AllowAutoRedirect = true,
+                AutomaticDecompression = DecompressionMethods.All
+            });
+
         services.AddSingleton<IReportExporter, CsvReportExporter>();
         services.AddSingleton<IGuideReader, FileGuideReader>();
         services.AddSingleton<IStrategyPresetStore, JsonStrategyPresetStore>();
