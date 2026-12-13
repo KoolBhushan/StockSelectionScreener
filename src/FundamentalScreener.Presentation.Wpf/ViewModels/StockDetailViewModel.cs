@@ -3,13 +3,16 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FundamentalScreener.Application.Features.Nse;
 using FundamentalScreener.Application.Features.Screening;
 using FundamentalScreener.Application.Features.Watchlist;
+using FundamentalScreener.Domain.ValueObjects;
 
 namespace FundamentalScreener.Presentation.ViewModels;
 
 public partial class StockDetailViewModel(
     GetCompanyOverviewHandler getCompanyOverviewHandler,
+    GetNseEnrichmentHandler getNseEnrichmentHandler,
     SaveToWatchlistHandler saveToWatchlistHandler) : ObservableObject
 {
     [ObservableProperty]
@@ -35,6 +38,30 @@ public partial class StockDetailViewModel(
 
     [ObservableProperty]
     private bool isLoadingOverview;
+
+    [ObservableProperty]
+    private bool isLoadingNse;
+
+    [ObservableProperty]
+    private string nseDeliveryPctDisplay = "NA";
+
+    [ObservableProperty]
+    private string nseVwapDisplay = "NA";
+
+    [ObservableProperty]
+    private string nseCircuitDisplay = "NA";
+
+    [ObservableProperty]
+    private string? nseTradeDateDisplay;
+
+    [ObservableProperty]
+    private bool hasNseQuoteMetrics;
+
+    [ObservableProperty]
+    private IReadOnlyList<NseAnnouncementItem> nseNewsList = [];
+
+    [ObservableProperty]
+    private string? nseStatusNote;
 
     // Grade badge colors
     [ObservableProperty]
@@ -94,6 +121,13 @@ public partial class StockDetailViewModel(
         ProsList = value.Pros;
         ConsList = value.Cons;
         WatchlistMessage = null;
+        NseDeliveryPctDisplay = "NA";
+        NseVwapDisplay = "NA";
+        NseCircuitDisplay = "NA";
+        NseTradeDateDisplay = null;
+        HasNseQuoteMetrics = false;
+        NseNewsList = [];
+        NseStatusNote = null;
         UpdateColorCoding(value);
     }
 
@@ -156,6 +190,14 @@ public partial class StockDetailViewModel(
         if (SelectedStock is null || IsLoadingOverview)
             return;
 
+        var symbol = SelectedStock.Symbol;
+        var name = SelectedStock.Name;
+
+        if (NseNewsList.Count == 0 && NseDeliveryPctDisplay == "NA" && !IsLoadingNse)
+        {
+            _ = LoadNseAsync(symbol, cancellationToken);
+        }
+
         if (!string.IsNullOrWhiteSpace(AboutText) && SelectedStock.IsEnriched && SelectedStock.GrowthScore > 0m)
             return;
 
@@ -163,7 +205,7 @@ public partial class StockDetailViewModel(
         {
             IsLoadingOverview = true;
             var result = await getCompanyOverviewHandler.HandleAsync(
-                new GetCompanyOverviewQuery(SelectedStock.Symbol, SelectedStock.Name),
+                new GetCompanyOverviewQuery(symbol, name),
                 cancellationToken);
 
             if (result.IsSuccess && result.Value is not null)
@@ -193,6 +235,54 @@ public partial class StockDetailViewModel(
         finally
         {
             IsLoadingOverview = false;
+        }
+    }
+
+    private async Task LoadNseAsync(string symbol, CancellationToken cancellationToken)
+    {
+        try
+        {
+            IsLoadingNse = true;
+            NseStatusNote = null;
+            var nseResult = await getNseEnrichmentHandler.HandleAsync(symbol, cancellationToken);
+
+            if (SelectedStock is null || !SelectedStock.Symbol.Equals(symbol, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            if (nseResult.IsSuccess && nseResult.Value is { } nse)
+            {
+                NseDeliveryPctDisplay = nse.DeliveryPct.HasValue ? $"{nse.DeliveryPct.Value:F1}%" : "NA";
+                NseVwapDisplay = nse.Vwap.HasValue ? $"₹{nse.Vwap.Value:N1}" : "NA";
+                NseCircuitDisplay = nse.LowerCircuit.HasValue && nse.UpperCircuit.HasValue
+                    ? $"₹{nse.LowerCircuit.Value:N0} / ₹{nse.UpperCircuit.Value:N0} (±{nse.BandPct:0}%)"
+                    : (nse.IsDynamicBand ? "Dynamic (F&O)" : "NA");
+                NseTradeDateDisplay = nse.TradeDate.HasValue
+                    ? $"NSE EOD: {nse.TradeDate.Value:dd-MMM-yyyy}"
+                    : null;
+                HasNseQuoteMetrics = nse.DeliveryPct.HasValue
+                    || nse.Vwap.HasValue
+                    || nse.IsDynamicBand
+                    || (nse.LowerCircuit.HasValue && nse.UpperCircuit.HasValue);
+                NseNewsList = nse.NewsAndAnnouncements;
+                if (NseNewsList.Count == 0)
+                    NseStatusNote = "No recent corporate announcements found on NSE for this symbol.";
+            }
+            else
+            {
+                NseStatusNote = nseResult.Errors.FirstOrDefault()?.Message ?? "NSE data unavailable right now.";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Ignore cancellation
+        }
+        catch
+        {
+            NseStatusNote = "Could not load NSE data right now.";
+        }
+        finally
+        {
+            IsLoadingNse = false;
         }
     }
 }

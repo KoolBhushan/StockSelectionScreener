@@ -2,8 +2,11 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-      Title="Stock Details">
-    <ScrollViewer Padding="20,12,20,24">
+      Title="Stock Details"
+      ScrollViewer.VerticalScrollBarVisibility="Disabled">
+    <ScrollViewer Padding="20,12,20,24"
+                  VerticalScrollBarVisibility="Auto"
+                  MaxHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
         <StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                 <ui:Button Content="Back to Stock List"
@@ -339,6 +342,117 @@
                         </StackPanel>
                     </Border>
                 </Grid>
+
+                <!-- NSE Corporate News & Announcements (and optional Delivery/VWAP if available) -->
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,8">
+                    <ui:TextBlock Text="NSE Delivery &amp; Corporate News"
+                                  FontTypography="Subtitle"
+                                  Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                  VerticalAlignment="Center" />
+                    <Border Margin="10,0,0,0"
+                            Padding="8,2"
+                            CornerRadius="4"
+                            Background="#141B2D"
+                            BorderBrush="#2A354D"
+                            BorderThickness="1"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding NseTradeDateDisplay, Converter={StaticResource StringNotEmptyToVisibility}}">
+                        <ui:TextBlock Text="{Binding NseTradeDateDisplay}"
+                                      Foreground="#94A3B8"
+                                      FontTypography="Caption" />
+                    </Border>
+                </StackPanel>
+
+                <UniformGrid Columns="3"
+                             Margin="0,0,0,12"
+                             Visibility="{Binding HasNseQuoteMetrics, Converter={StaticResource BoolToVisibility}}">
+                    <Border Margin="0,0,8,0" Padding="14" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#102B2A" Offset="0.0" />
+                                <GradientStop Color="#151D26" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel>
+                            <ui:TextBlock Text="NSE Delivery %" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding NseDeliveryPctDisplay}" FontTypography="Title" FontWeight="Bold" Foreground="#5EEAD4" />
+                        </StackPanel>
+                    </Border>
+                    <Border Margin="0,0,8,0" Padding="14" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#132D4A" Offset="0.0" />
+                                <GradientStop Color="#152338" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel>
+                            <ui:TextBlock Text="NSE VWAP" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding NseVwapDisplay}" FontTypography="Title" FontWeight="Bold" Foreground="White" />
+                        </StackPanel>
+                    </Border>
+                    <Border Padding="14" CornerRadius="8" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1A2136" Offset="0.0" />
+                                <GradientStop Color="#141824" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel>
+                            <ui:TextBlock Text="Circuit Limits (Low / High)" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding NseCircuitDisplay}" FontTypography="Title" FontWeight="Bold" Foreground="#E2E8F0" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <Border Padding="16"
+                        CornerRadius="8"
+                        Background="#141A29"
+                        BorderBrush="#1FFFFFFF"
+                        BorderThickness="1">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding IsLoadingNse, Converter={StaticResource BoolToVisibility}}">
+                            <ui:ProgressRing IsIndeterminate="True" Width="18" Height="18" Margin="0,0,8,0" />
+                            <ui:TextBlock Text="Loading latest NSE corporate announcements..." Foreground="#94A3B8" />
+                        </StackPanel>
+
+                        <ui:TextBlock Text="{Binding NseStatusNote}"
+                                      Foreground="#94A3B8"
+                                      Visibility="{Binding NseStatusNote, Converter={StaticResource StringNotEmptyToVisibility}}" />
+
+                        <ItemsControl ItemsSource="{Binding NseNewsList}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="0,0,0,10" Margin="0,0,0,10" BorderBrush="#263248" BorderThickness="0,0,0,1">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <ui:TextBlock Grid.Column="0"
+                                                              Text="{Binding Subject}"
+                                                              FontWeight="SemiBold"
+                                                              Foreground="#60CDFF"
+                                                              TextWrapping="Wrap" />
+                                                <ui:TextBlock Grid.Column="1"
+                                                              Text="{Binding PublishedDateText}"
+                                                              Foreground="#94A3B8"
+                                                              FontSize="12"
+                                                              Margin="12,0,0,0" />
+                                            </Grid>
+                                            <ui:TextBlock Text="{Binding Details}"
+                                                          Foreground="#CBD5E1"
+                                                          TextWrapping="Wrap"
+                                                          Margin="0,4,0,0"
+                                                          Visibility="{Binding Details, Converter={StaticResource StringNotEmptyToVisibility}}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>
