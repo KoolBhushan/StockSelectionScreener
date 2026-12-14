@@ -32,6 +32,7 @@ public sealed class NseIndiaClient(HttpClient httpClient, ILogger<NseIndiaClient
     private readonly SemaphoreSlim _archivesGate = new(1, 1);
     private readonly SemaphoreSlim _newsGate = new(1, 1);
     private readonly ConcurrentDictionary<string, (DateTimeOffset FetchedUtc, IReadOnlyList<NseAnnouncementItem> Items)> _newsCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, (DateTimeOffset FetchedUtc, decimal? LastPrice, decimal? StockPe, decimal? SectorPe, decimal? MarketCapCr)> _quoteCache = new(StringComparer.OrdinalIgnoreCase);
 
     private Dictionary<string, NseBhavRow>? _bhavMap;
     private DateTimeOffset _bhavLoadedUtc = DateTimeOffset.MinValue;
@@ -67,9 +68,10 @@ public sealed class NseIndiaClient(HttpClient httpClient, ILogger<NseIndiaClient
 
         var archivesTask = EnsureArchivesLoadedAsync(cancellationToken);
         var newsTask = GetAnnouncementsAsync(sym, cancellationToken);
-        await Task.WhenAll(archivesTask, newsTask);
+        var quoteTask = GetQuoteFundamentalsAsync(sym, cancellationToken);
+        await Task.WhenAll(archivesTask, newsTask, quoteTask);
 
-        return BuildEnrichment(sym, await newsTask);
+        return BuildEnrichment(sym, await newsTask, await quoteTask);
     }
 
     public async Task<IReadOnlyList<(string Symbol, string Name)>> GetNifty50ConstituentsAsync(
@@ -133,7 +135,10 @@ public sealed class NseIndiaClient(HttpClient httpClient, ILogger<NseIndiaClient
         }
     }
 
-    private NseStockEnrichment? BuildEnrichment(string sym, IReadOnlyList<NseAnnouncementItem> news)
+    private NseStockEnrichment? BuildEnrichment(
+        string sym,
+        IReadOnlyList<NseAnnouncementItem> news,
+        (decimal? LastPrice, decimal? StockPe, decimal? SectorPe, decimal? MarketCapCr) quote = default)
     {
         NseBhavRow? bhav = null;
         _bhavMap?.TryGetValue(sym, out bhav);
@@ -141,7 +146,8 @@ public sealed class NseIndiaClient(HttpClient httpClient, ILogger<NseIndiaClient
         NseSecBandRow? band = null;
         _bandMap?.TryGetValue(sym, out band);
 
-        if (bhav is null && band is null && news.Count == 0)
+        if (bhav is null && band is null && news.Count == 0 &&
+            !quote.LastPrice.HasValue && !quote.StockPe.HasValue && !quote.SectorPe.HasValue && !quote.MarketCapCr.HasValue)
             return null;
 
         decimal? changePct = null;
@@ -150,11 +156,11 @@ public sealed class NseIndiaClient(HttpClient httpClient, ILogger<NseIndiaClient
             changePct = Math.Round(((bhav.ClosePrice.Value - bhav.PrevClose.Value) / bhav.PrevClose.Value) * 100m, 2);
         }
 
-        var (lowerCp, upperCp) = NseArchivesParser.ComputeCircuitLimits(bhav?.ClosePrice, band?.BandPct);
+        var (lowerCp, upperCp) = NseArchivesParser.ComputeCircuitLimits(bhav?.ClosePrice ?? quote.LastPrice, band?.BandPct);
 
         return new NseStockEnrichment(
             Symbol: sym,
-            LastPrice: bhav?.ClosePrice,
+            LastPrice: bhav?.ClosePrice ?? quote.LastPrice,
             ChangePct: changePct,
             Vwap: bhav?.AvgPriceVwap,
             DeliveryPct: bhav?.DeliveryPct,
@@ -167,7 +173,10 @@ public sealed class NseIndiaClient(HttpClient httpClient, ILogger<NseIndiaClient
             Series: bhav?.Series ?? band?.Series,
             BandPct: band?.BandPct,
             IsDynamicBand: band?.IsDynamicBand ?? false,
-            TradeDate: bhav?.TradeDate);
+            TradeDate: bhav?.TradeDate,
+            StockPe: quote.StockPe,
+            SectorPe: quote.SectorPe,
+            MarketCapCr: quote.MarketCapCr);
     }
 
     private async Task EnsureArchivesLoadedAsync(CancellationToken cancellationToken)
@@ -311,6 +320,79 @@ public sealed class NseIndiaClient(HttpClient httpClient, ILogger<NseIndiaClient
         var items = ParseAnnouncements(json);
         _newsCache[sym] = (DateTimeOffset.UtcNow, items);
         return items;
+    }
+
+    private async Task<(decimal? LastPrice, decimal? StockPe, decimal? SectorPe, decimal? MarketCapCr)> GetQuoteFundamentalsAsync(
+        string sym,
+        CancellationToken cancellationToken)
+    {
+        if (_quoteCache.TryGetValue(sym, out var cached) &&
+            DateTimeOffset.UtcNow - cached.FetchedUtc < NewsCacheTtl)
+        {
+            return (cached.LastPrice, cached.StockPe, cached.SectorPe, cached.MarketCapCr);
+        }
+
+        var encoded = Uri.EscapeDataString(sym);
+        var url = $"/api/quote-equity?symbol={encoded}";
+        var referer = $"https://www.nseindia.com/get-quotes/equity?symbol={encoded}";
+
+        var json = await SendNewsGetAsync(url, referer, cancellationToken);
+        if (json is null)
+            return default;
+
+        var parsed = ParseQuoteFundamentals(json);
+        _quoteCache[sym] = (DateTimeOffset.UtcNow, parsed.LastPrice, parsed.StockPe, parsed.SectorPe, parsed.MarketCapCr);
+        return parsed;
+    }
+
+    private static (decimal? LastPrice, decimal? StockPe, decimal? SectorPe, decimal? MarketCapCr) ParseQuoteFundamentals(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+
+            decimal? lastPrice = null;
+            if (root.TryGetProperty("priceInfo", out var priceInfo))
+                lastPrice = ReadDecimal(priceInfo, "lastPrice");
+
+            decimal? stockPe = null;
+            decimal? sectorPe = null;
+            if (root.TryGetProperty("metadata", out var metadata))
+            {
+                stockPe = ReadDecimal(metadata, "pdSymbolPe");
+                sectorPe = ReadDecimal(metadata, "pdSectorPe");
+            }
+
+            decimal? marketCapCr = null;
+            if (lastPrice is > 0m &&
+                root.TryGetProperty("securityInfo", out var secInfo) &&
+                ReadDecimal(secInfo, "issuedSize") is > 0m and var issuedSize)
+            {
+                marketCapCr = Math.Round((lastPrice.Value * issuedSize) / 10_000_000m, 0);
+            }
+
+            return (lastPrice, stockPe, sectorPe, marketCapCr);
+        }
+        catch
+        {
+            return default;
+        }
+    }
+
+    private static decimal? ReadDecimal(JsonElement obj, string propertyName)
+    {
+        if (!obj.TryGetProperty(propertyName, out var prop))
+            return null;
+
+        if (prop.ValueKind == JsonValueKind.Number && prop.TryGetDecimal(out var num))
+            return num;
+
+        if (prop.ValueKind == JsonValueKind.String &&
+            decimal.TryParse(prop.GetString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+            return parsed;
+
+        return null;
     }
 
     private async Task<string?> SendNewsGetAsync(

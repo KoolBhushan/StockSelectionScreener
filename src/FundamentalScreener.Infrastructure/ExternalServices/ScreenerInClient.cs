@@ -493,6 +493,29 @@ public sealed partial class ScreenerInClient(
         var salesGrowth5Y = ExtractCompoundedGrowth5Y(doc, "Compounded Sales Growth");
         var profitGrowth5Y = ExtractCompoundedGrowth5Y(doc, "Compounded Profit Growth");
 
+        var borrowings = ExtractLatestValue(doc, "balance-sheet", "Borrowings");
+        var equityCapital = ExtractLatestValue(doc, "balance-sheet", "Equity Capital");
+        var reserves = ExtractLatestValue(doc, "balance-sheet", "Reserves");
+        var totalEquity = (equityCapital ?? 0m) + (reserves ?? 0m);
+        var computedDebtToEquity = borrowings.HasValue && totalEquity > 0m
+            ? Math.Round(borrowings.Value / totalEquity, 2)
+            : (decimal?)null;
+
+        var operatingProfit = ExtractLatestValue(doc, "profit-loss", "Operating Profit");
+        var interest = ExtractLatestValue(doc, "profit-loss", "Interest");
+        var computedInterestCoverage = operatingProfit.HasValue && interest is > 0m
+            ? Math.Round(operatingProfit.Value / interest.Value, 2)
+            : (decimal?)null;
+
+        var latestAnnualPat = ExtractLatestValue(doc, "profit-loss", "Net Profit");
+        var computedRoe = latestAnnualPat.HasValue && totalEquity > 0m
+            ? Math.Round((latestAnnualPat.Value / totalEquity) * 100m, 1)
+            : (decimal?)null;
+
+        var resolvedPledgedPct = pledgedPct ?? GetRatio(topRatios, "Pledged percentage");
+        if (!resolvedPledgedPct.HasValue && promoterPct.HasValue)
+            resolvedPledgedPct = 0m;
+
         var metrics = new FundamentalMetrics
         {
             MarketCapCr = GetRatio(topRatios, "Market Cap"),
@@ -501,23 +524,23 @@ public sealed partial class ScreenerInClient(
             PriceToBook = ComputePriceToBook(GetRatio(topRatios, "Current Price"), GetRatio(topRatios, "Book Value")),
             DividendYieldPct = GetRatio(topRatios, "Dividend Yield"),
             ReturnOnCapitalEmployedPct = GetRatio(topRatios, "ROCE"),
-            ReturnOnEquityPct = GetRatio(topRatios, "ROE"),
-            DebtToEquity = GetRatio(topRatios, "Debt to equity"),
-            DebtCr = GetRatio(topRatios, "Debt"),
+            ReturnOnEquityPct = GetRatio(topRatios, "ROE") ?? computedRoe,
+            DebtToEquity = GetRatio(topRatios, "Debt to equity") ?? computedDebtToEquity,
+            DebtCr = GetRatio(topRatios, "Debt") ?? borrowings,
             CurrentRatio = GetRatio(topRatios, "Current ratio"),
-            InterestCoverage = GetRatio(topRatios, "Interest Coverage"),
+            InterestCoverage = GetRatio(topRatios, "Interest Coverage") ?? computedInterestCoverage,
             SalesGrowth5YrPct = salesGrowth5Y,
             ProfitGrowth5YrPct = profitGrowth5Y,
             CfoToPat5Yr = cfoToPat5Yr,
             PromoterHoldingPct = promoterPct,
-            PledgedPct = pledgedPct ?? GetRatio(topRatios, "Pledged percentage"),
+            PledgedPct = resolvedPledgedPct,
             LatestQuarterPatCr = latestQuarterPatCr
         };
 
         return new CompanyEnrichmentData(
             cfoToPat5Yr,
             promoterPct,
-            pledgedPct,
+            resolvedPledgedPct,
             latestQuarterPatCr,
             pros.AsReadOnly(),
             cons.AsReadOnly(),
@@ -589,6 +612,16 @@ public sealed partial class ScreenerInClient(
         }
 
         return null;
+    }
+
+    private static decimal? ExtractLatestValue(
+        HtmlDocument doc,
+        string sectionId,
+        string rowPrefix,
+        bool excludeTtm = false)
+    {
+        var series = ExtractRowSeries(doc, sectionId, rowPrefix, excludeTtm);
+        return series.Count > 0 ? series[^1] : null;
     }
 
     private static List<decimal> ExtractRowSeries(

@@ -30,4 +30,7 @@ public sealed record NseStockEnrichment(
     string? Series = null,
     decimal? BandPct = null,
     bool IsDynamicBand = false,
-    DateOnly? TradeDate = null);
+    DateOnly? TradeDate = null,
+    decimal? StockPe = null,
+    decimal? SectorPe = null,
+    decimal? MarketCapCr = null);

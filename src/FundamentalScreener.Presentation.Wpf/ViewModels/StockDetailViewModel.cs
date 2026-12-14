@@ -112,35 +112,45 @@ public partial class StockDetailViewModel(
 
     public bool HasStock => SelectedStock is not null;
 
-    partial void OnSelectedStockChanged(StockResultDto? value)
+    partial void OnSelectedStockChanged(StockResultDto? oldValue, StockResultDto? newValue)
     {
         OnPropertyChanged(nameof(HasStock));
 
-        if (value is null)
+        if (newValue is null)
         {
             AboutText = null;
             SectorText = null;
+            SectorPeDisplay = null;
+            DebtToEquity = null;
+            InterestCoverage = null;
             ProsList = [];
             ConsList = [];
             return;
         }
 
-        AboutText = value.About;
-        SectorText = value.Sector;
-        SectorPeDisplay = null;
-        DebtToEquity = null;
-        InterestCoverage = null;
-        ProsList = value.Pros;
-        ConsList = value.Cons;
-        WatchlistMessage = null;
-        NseDeliveryPctDisplay = "NA";
-        NseVwapDisplay = "NA";
-        NseCircuitDisplay = "NA";
-        NseTradeDateDisplay = null;
-        HasNseQuoteMetrics = false;
-        NseNewsList = [];
-        NseStatusNote = null;
-        UpdateColorCoding(value);
+        var isSameSymbol = oldValue is not null &&
+                           oldValue.Symbol.Equals(newValue.Symbol, StringComparison.OrdinalIgnoreCase);
+
+        if (!isSameSymbol)
+        {
+            AboutText = newValue.About;
+            SectorText = newValue.Sector;
+            SectorPeDisplay = null;
+            DebtToEquity = null;
+            InterestCoverage = null;
+            ProsList = newValue.Pros;
+            ConsList = newValue.Cons;
+            WatchlistMessage = null;
+            NseDeliveryPctDisplay = "NA";
+            NseVwapDisplay = "NA";
+            NseCircuitDisplay = "NA";
+            NseTradeDateDisplay = null;
+            HasNseQuoteMetrics = false;
+            NseNewsList = [];
+            NseStatusNote = null;
+        }
+
+        UpdateColorCoding(newValue);
     }
 
     private void UpdateColorCoding(StockResultDto stock)
@@ -226,15 +236,34 @@ public partial class StockDetailViewModel(
                 {
                     SelectedStock = refreshed with
                     {
-                        Rank = SelectedStock.Rank > 0 ? SelectedStock.Rank : refreshed.Rank
+                        Rank = SelectedStock.Rank > 0 ? SelectedStock.Rank : refreshed.Rank,
+                        CurrentPrice = refreshed.CurrentPrice ?? SelectedStock.CurrentPrice,
+                        MarketCapCr = refreshed.MarketCapCr ?? SelectedStock.MarketCapCr,
+                        PriceToEarnings = refreshed.PriceToEarnings ?? SelectedStock.PriceToEarnings,
+                        PriceToBook = refreshed.PriceToBook ?? SelectedStock.PriceToBook,
+                        DividendYieldPct = refreshed.DividendYieldPct ?? SelectedStock.DividendYieldPct,
+                        ReturnOnEquityPct = refreshed.ReturnOnEquityPct ?? SelectedStock.ReturnOnEquityPct,
+                        ReturnOnCapitalEmployedPct = refreshed.ReturnOnCapitalEmployedPct ?? SelectedStock.ReturnOnCapitalEmployedPct,
+                        SalesGrowth5YrPct = refreshed.SalesGrowth5YrPct ?? SelectedStock.SalesGrowth5YrPct,
+                        ProfitGrowth5YrPct = refreshed.ProfitGrowth5YrPct ?? SelectedStock.ProfitGrowth5YrPct,
+                        DebtCr = refreshed.DebtCr ?? SelectedStock.DebtCr,
+                        CfoToPat5Yr = refreshed.CfoToPat5Yr ?? SelectedStock.CfoToPat5Yr,
+                        PromoterHoldingPct = refreshed.PromoterHoldingPct ?? SelectedStock.PromoterHoldingPct,
+                        PledgedPct = refreshed.PledgedPct ?? SelectedStock.PledgedPct,
+                        LatestQuarterPatCr = refreshed.LatestQuarterPatCr ?? SelectedStock.LatestQuarterPatCr
                     };
                 }
 
                 AboutText = result.Value.Enrichment.About ?? "No company description available on Screener.in.";
                 SectorText = result.Value.Enrichment.Sector;
-                SectorPeDisplay = result.Value.Enrichment.SectorPe.HasValue
-                    ? $"{result.Value.Enrichment.SectorPe.Value:F1}"
-                    : "-";
+                if (result.Value.Enrichment.SectorPe is > 0m)
+                {
+                    SectorPeDisplay = $"{result.Value.Enrichment.SectorPe.Value:F1}";
+                }
+                else if (string.IsNullOrWhiteSpace(SectorPeDisplay))
+                {
+                    SectorPeDisplay = "-";
+                }
                 DebtToEquity = result.Value.Enrichment.Metrics?.DebtToEquity;
                 InterestCoverage = result.Value.Enrichment.Metrics?.InterestCoverage;
 
@@ -283,6 +312,23 @@ public partial class StockDetailViewModel(
                 NseNewsList = nse.NewsAndAnnouncements;
                 if (NseNewsList.Count == 0)
                     NseStatusNote = "No recent corporate announcements found on NSE for this symbol.";
+
+                if ((string.IsNullOrWhiteSpace(SectorPeDisplay) || SectorPeDisplay == "-") && nse.SectorPe is > 0m)
+                {
+                    SectorPeDisplay = $"{nse.SectorPe.Value:F1}";
+                }
+
+                if ((SelectedStock.PriceToEarnings is null && nse.StockPe is > 0m) ||
+                    (SelectedStock.MarketCapCr is null && nse.MarketCapCr is > 0m) ||
+                    (SelectedStock.CurrentPrice is null && nse.LastPrice is > 0m))
+                {
+                    SelectedStock = SelectedStock with
+                    {
+                        PriceToEarnings = SelectedStock.PriceToEarnings ?? nse.StockPe,
+                        MarketCapCr = SelectedStock.MarketCapCr ?? nse.MarketCapCr,
+                        CurrentPrice = SelectedStock.CurrentPrice ?? nse.LastPrice
+                    };
+                }
             }
             else
             {
