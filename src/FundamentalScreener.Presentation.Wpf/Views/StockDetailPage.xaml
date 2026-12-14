@@ -254,38 +254,66 @@
                         <StackPanel Margin="0,0,0,10">
                             <ui:TextBlock Text="P/E Ratio" Foreground="#94A3B8" FontSize="12" />
                             <ui:TextBlock Text="{Binding SelectedStock.PriceToEarnings, StringFormat=F1, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
-                            <ui:TextBlock Text="{Binding SectorPeDisplay}"
-                                          Foreground="#5EEAD4"
-                                          FontSize="11"
-                                          Visibility="{Binding SectorPeDisplay, Converter={StaticResource StringNotEmptyToVisibility}}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <ui:TextBlock Text="Sector P/E" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding SectorPeDisplay, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#5EEAD4" />
                         </StackPanel>
                         <StackPanel Margin="0,0,0,10">
                             <ui:TextBlock Text="Price / Book" Foreground="#94A3B8" FontSize="12" />
                             <ui:TextBlock Text="{Binding SelectedStock.PriceToBook, StringFormat=F2, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                         </StackPanel>
                         <StackPanel Margin="0,0,0,10">
+                            <ui:TextBlock Text="Market Cap (Cr)" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding SelectedStock.MarketCapCr, StringFormat=N0, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
                             <ui:TextBlock Text="ROCE %" Foreground="#94A3B8" FontSize="12" />
                             <ui:TextBlock Text="{Binding SelectedStock.ReturnOnCapitalEmployedPct, StringFormat=F1, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                         </StackPanel>
                         <StackPanel Margin="0,0,0,10">
+                            <ui:TextBlock Text="ROE %" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding SelectedStock.ReturnOnEquityPct, StringFormat=F1, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <ui:TextBlock Text="5Y Sales CAGR %" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding SelectedStock.SalesGrowth5YrPct, StringFormat=F1, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <ui:TextBlock Text="5Y Profit CAGR %" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding SelectedStock.ProfitGrowth5YrPct, StringFormat=F1, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <ui:TextBlock Text="Debt (Cr)" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding SelectedStock.DebtCr, StringFormat=N0, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <ui:TextBlock Text="Debt / Equity" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding DebtToEquity, StringFormat=F2, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <ui:TextBlock Text="Interest Coverage" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding InterestCoverage, StringFormat=F2, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <ui:TextBlock Text="Latest Qtr PAT (Cr)" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding SelectedStock.LatestQuarterPatCr, StringFormat=N0, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                        </StackPanel>
+                        <StackPanel>
+                            <ui:TextBlock Text="5Y CFO / PAT" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding SelectedStock.CfoToPat5Yr, StringFormat=F2, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                        </StackPanel>
+                        <StackPanel>
                             <ui:TextBlock Text="Dividend Yield %" Foreground="#94A3B8" FontSize="12" />
                             <ui:TextBlock Text="{Binding SelectedStock.DividendYieldPct, StringFormat=F2, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                         </StackPanel>
                         <StackPanel>
-                            <ui:TextBlock Text="5Y Sales CAGR %" Foreground="#94A3B8" FontSize="12" />
-                            <ui:TextBlock Text="{Binding SelectedStock.SalesGrowth5YrPct, StringFormat=F1, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
-                        </StackPanel>
-                        <StackPanel>
-                            <ui:TextBlock Text="5Y Profit CAGR %" Foreground="#94A3B8" FontSize="12" />
-                            <ui:TextBlock Text="{Binding SelectedStock.ProfitGrowth5YrPct, StringFormat=F1, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
-                        </StackPanel>
-                        <StackPanel>
-                            <ui:TextBlock Text="5Y CFO / PAT" Foreground="#94A3B8" FontSize="12" />
-                            <ui:TextBlock Text="{Binding SelectedStock.CfoToPat5Yr, StringFormat=F2, TargetNullValue=Run with Enrich}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
-                        </StackPanel>
-                        <StackPanel>
                             <ui:TextBlock Text="Promoter Holding %" Foreground="#94A3B8" FontSize="12" />
-                            <ui:TextBlock Text="{Binding SelectedStock.PromoterHoldingPct, StringFormat=F2, TargetNullValue=Run with Enrich}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                            <ui:TextBlock Text="{Binding SelectedStock.PromoterHoldingPct, StringFormat=F2, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
+                        </StackPanel>
+                        <StackPanel>
+                            <ui:TextBlock Text="Pledged %" Foreground="#94A3B8" FontSize="12" />
+                            <ui:TextBlock Text="{Binding SelectedStock.PledgedPct, StringFormat=F2, TargetNullValue=-}" FontTypography="BodyStrong" Foreground="#F8FAFC" />
                         </StackPanel>
                     </UniformGrid>
                 </Border>
