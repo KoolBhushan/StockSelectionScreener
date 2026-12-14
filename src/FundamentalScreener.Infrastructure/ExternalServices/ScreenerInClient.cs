@@ -1,6 +1,7 @@
 ﻿// Copyright (c) 2026 Bhushan Kamble
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
@@ -22,6 +23,8 @@ public sealed partial class ScreenerInClient(
     ILogger<ScreenerInClient> logger) : IScreenerDataSource
 {
     private readonly ScreenerInOptions _options = options.Value;
+    private readonly ConcurrentDictionary<string, string> _warehouseIds = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, decimal> _sectorPeCache = new(StringComparer.OrdinalIgnoreCase);
 
     public async Task<bool> LoginAsync(
         string username,
@@ -155,7 +158,24 @@ public sealed partial class ScreenerInClient(
                 return null;
 
             var html = await response.Content.ReadAsStringAsync(cancellationToken);
-            return ParseCompanyPage(html);
+            var parsed = ParseCompanyPage(html);
+
+            var doc = new HtmlDocument();
+            doc.LoadHtml(html);
+            var warehouseId = doc.DocumentNode
+                .SelectSingleNode("//*[@data-warehouse-id]")
+                ?.GetAttributeValue("data-warehouse-id", string.Empty);
+            if (!string.IsNullOrWhiteSpace(warehouseId))
+            {
+                _warehouseIds[symbol.Trim()] = warehouseId.Trim();
+            }
+
+            if (parsed.SectorPe.HasValue)
+            {
+                _sectorPeCache[symbol.Trim().ToUpperInvariant()] = parsed.SectorPe.Value;
+            }
+
+            return parsed;
         }
         catch (OperationCanceledException)
         {
@@ -166,6 +186,125 @@ public sealed partial class ScreenerInClient(
             logger.LogWarning(ex, "Failed to fetch company enrichment for {Symbol}", symbol);
             return null;
         }
+    }
+
+    public async Task<decimal?> GetSectorPeAsync(
+        string symbol,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(symbol))
+            return null;
+
+        var key = symbol.Trim().ToUpperInvariant();
+        if (_sectorPeCache.TryGetValue(key, out var cached))
+            return cached;
+
+        try
+        {
+            if (!_warehouseIds.TryGetValue(key, out var warehouseId) || string.IsNullOrWhiteSpace(warehouseId))
+            {
+                await GetCompanyEnrichmentAsync(key, cancellationToken);
+                if (_sectorPeCache.TryGetValue(key, out cached))
+                    return cached;
+
+                _warehouseIds.TryGetValue(key, out warehouseId);
+            }
+
+            if (string.IsNullOrWhiteSpace(warehouseId))
+                return null;
+
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"/api/company/{Uri.EscapeDataString(warehouseId)}/peers/");
+            req.Headers.TryAddWithoutValidation("X-Requested-With", "XMLHttpRequest");
+            req.Headers.TryAddWithoutValidation("Referer", $"https://www.screener.in/company/{Uri.EscapeDataString(key)}/");
+
+            using var resp = await httpClient.SendAsync(req, cancellationToken);
+            if (!resp.IsSuccessStatusCode)
+                return null;
+
+            var peersHtml = await resp.Content.ReadAsStringAsync(cancellationToken);
+            var medianPe = ParsePeersMedianPe(peersHtml);
+            if (medianPe.HasValue)
+            {
+                _sectorPeCache[key] = medianPe.Value;
+            }
+
+            return medianPe;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger.LogDebug(ex, "Failed fetching sector P/E for {Symbol}", symbol);
+            return null;
+        }
+    }
+
+    private static decimal? ParsePeersMedianPe(string peersHtml)
+    {
+        if (string.IsNullOrWhiteSpace(peersHtml))
+            return null;
+
+        var doc = new HtmlDocument();
+        doc.LoadHtml(peersHtml);
+        return ParsePeersMedianPeFromTable(doc.DocumentNode.SelectSingleNode("//table"));
+    }
+
+    private static decimal? ParsePeersMedianPeFromTable(HtmlNode? table)
+    {
+        if (table is null)
+            return null;
+
+        var headerCells = table.SelectNodes(".//thead//th") ?? table.SelectNodes(".//tr[th]/th");
+        if (headerCells is null)
+            return null;
+
+        var peIndex = -1;
+        for (var i = 0; i < headerCells.Count; i++)
+        {
+            var headerText = WhitespaceRegex().Replace(HtmlEntity.DeEntitize(headerCells[i].InnerText), " ").Trim();
+            if (headerText.Contains("P/E", StringComparison.OrdinalIgnoreCase))
+            {
+                peIndex = i;
+                break;
+            }
+        }
+
+        if (peIndex < 0)
+            return null;
+
+        var rows = table.SelectNodes(".//tr");
+        if (rows is null)
+            return null;
+
+        var peerPes = new List<decimal>();
+        foreach (var row in rows)
+        {
+            var cells = row.SelectNodes("./td");
+            if (cells is null || cells.Count <= peIndex)
+                continue;
+
+            var rowLabel = HtmlEntity.DeEntitize(cells[0].InnerText).Trim();
+            var peVal = ParseDecimal(cells[peIndex].InnerText);
+            if (!peVal.HasValue || peVal.Value <= 0m)
+                continue;
+
+            if (rowLabel.Contains("Median", StringComparison.OrdinalIgnoreCase))
+                return Math.Round(peVal.Value, 1);
+
+            peerPes.Add(peVal.Value);
+        }
+
+        if (peerPes.Count == 0)
+            return null;
+
+        peerPes.Sort();
+        var mid = peerPes.Count / 2;
+        var median = peerPes.Count % 2 == 1
+            ? peerPes[mid]
+            : (peerPes[mid - 1] + peerPes[mid]) / 2m;
+        return Math.Round(median, 1);
     }
 
     private List<StockAnalysis> ParseScreenTable(HtmlNode table)
@@ -220,7 +359,7 @@ public sealed partial class ScreenerInClient(
                         : $"{_options.BaseUrl.TrimEnd('/')}{href}";
 
                     var match = CompanySlugRegex().Match(href);
-                    symbol = match.Success ? match.Groups[1].Value : string.Empty;
+                    symbol = match.Success ? Uri.UnescapeDataString(match.Groups[1].Value) : string.Empty;
                 }
                 else if (colName is not ("S.No." or "S.No" or ""))
                 {
@@ -349,6 +488,8 @@ public sealed partial class ScreenerInClient(
         }
 
         var topRatios = ParseTopRatios(doc);
+        var sectorPe = GetRatio(topRatios, "Industry PE", "Sector PE")
+                       ?? ParsePeersMedianPeFromTable(doc.DocumentNode.SelectSingleNode("//section[@id='peers']//table"));
         var salesGrowth5Y = ExtractCompoundedGrowth5Y(doc, "Compounded Sales Growth");
         var profitGrowth5Y = ExtractCompoundedGrowth5Y(doc, "Compounded Profit Growth");
 
@@ -382,7 +523,8 @@ public sealed partial class ScreenerInClient(
             cons.AsReadOnly(),
             about,
             sector,
-            metrics);
+            metrics,
+            sectorPe);
     }
 
     private static Dictionary<string, decimal?> ParseTopRatios(HtmlDocument doc)

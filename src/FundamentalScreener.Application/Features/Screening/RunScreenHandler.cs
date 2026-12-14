@@ -15,7 +15,8 @@ namespace FundamentalScreener.Application.Features.Screening;
 public sealed class RunScreenHandler(
     IScreenerDataSource dataSource,
     FundamentalScoringService scoringService,
-    IScreenCache? screenCache = null)
+    IScreenCache? screenCache = null,
+    INseMarketDataClient? nseClient = null)
 {
     private static readonly TimeSpan CacheDuration = TimeSpan.FromHours(6);
 
@@ -59,7 +60,16 @@ public sealed class RunScreenHandler(
         }
 
         progress?.Report("Running fundamental screen query...");
-        var stocks = (await dataSource.RunScreenAsync(query.Query, query.MaxStocks, cancellationToken)).ToList();
+        var fetchLimit = GetFetchLimit(query);
+        var stocks = (await dataSource.RunScreenAsync(query.Query, fetchLimit, cancellationToken)).ToList();
+
+        if (query.Strategy == StrategyType.Nifty50)
+        {
+            var niftySymbols = await ResolveNifty50SymbolsAsync(cancellationToken);
+            stocks = stocks
+                .Where(s => niftySymbols.Contains(s.Symbol))
+                .ToList();
+        }
 
         if (stocks.Count == 0)
         {
@@ -122,9 +132,42 @@ public sealed class RunScreenHandler(
             ' ',
             query.Query.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
         var w = query.Weights ?? ScoringWeights.Default;
-        var rawKey = $"{normalizedQuery}|max={query.MaxStocks}|enrich={query.EnrichTopStocks}|topN={query.TopNToEnrich}|w={w.Growth}:{w.Profitability}:{w.Valuation}:{w.BalanceSheet}:{w.CashFlow}:{w.Governance}";
+        var fetchLimit = GetFetchLimit(query);
+        var rawKey = $"{query.Strategy}|{normalizedQuery}|max={fetchLimit}|enrich={query.EnrichTopStocks}|topN={query.TopNToEnrich}|w={w.Growth}:{w.Profitability}:{w.Valuation}:{w.BalanceSheet}:{w.CashFlow}:{w.Governance}";
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawKey));
         return Convert.ToHexString(bytes).ToLowerInvariant();
+    }
+
+    private static int GetFetchLimit(RunScreenQuery query) =>
+        query.Strategy == StrategyType.Nifty50
+            ? Math.Max(query.MaxStocks, 1000)
+            : query.MaxStocks;
+
+    private async Task<IReadOnlySet<string>> ResolveNifty50SymbolsAsync(CancellationToken cancellationToken)
+    {
+        if (nseClient is not null)
+        {
+            try
+            {
+                var constituents = await nseClient.GetNifty50ConstituentsAsync(cancellationToken);
+                if (constituents.Count > 0)
+                {
+                    return constituents
+                        .Select(c => c.Symbol)
+                        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch
+            {
+                // Fall back to bundled Nifty 50 list when NSE fetch fails.
+            }
+        }
+
+        return Nifty50Constituents.Symbols;
     }
 
     private static StockResultDto MapToDto(int rank, StockAnalysis stock)

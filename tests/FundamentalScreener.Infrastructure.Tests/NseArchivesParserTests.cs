@@ -58,4 +58,21 @@ public sealed class NseArchivesParserTests
         Assert.Equal(800.00m, low);
         Assert.Equal(1200.00m, high);
     }
+
+    [Fact]
+    public void ParseNifty50List_ExtractsUniqueSymbolsAndCompanyNames()
+    {
+        const string csv = """
+            Company Name,Industry,Symbol,Series,ISIN Code
+            "Mahindra & Mahindra Ltd.",Automobile,M&M,EQ,INE101A01026
+            Reliance Industries Ltd.,Oil Gas & Consumable Fuels,RELIANCE,EQ,INE002A01018
+            Reliance Industries Ltd.,Oil Gas & Consumable Fuels,RELIANCE,EQ,INE002A01018
+            """;
+
+        var list = NseArchivesParser.ParseNifty50List(csv);
+
+        Assert.Equal(2, list.Count);
+        Assert.Equal(("M&M", "Mahindra & Mahindra Ltd."), list[0]);
+        Assert.Equal(("RELIANCE", "Reliance Industries Ltd."), list[1]);
+    }
 }

@@ -31,6 +31,9 @@ public partial class StockDetailViewModel(
     private string? sectorText;
 
     [ObservableProperty]
+    private string? sectorPeDisplay;
+
+    [ObservableProperty]
     private IReadOnlyList<string> prosList = [];
 
     [ObservableProperty]
@@ -118,6 +121,7 @@ public partial class StockDetailViewModel(
 
         AboutText = value.About;
         SectorText = value.Sector;
+        SectorPeDisplay = null;
         ProsList = value.Pros;
         ConsList = value.Cons;
         WatchlistMessage = null;
@@ -220,6 +224,9 @@ public partial class StockDetailViewModel(
 
                 AboutText = result.Value.Enrichment.About ?? "No company description available on Screener.in.";
                 SectorText = result.Value.Enrichment.Sector;
+                SectorPeDisplay = result.Value.Enrichment.SectorPe.HasValue
+                    ? $"Sector P/E: {result.Value.Enrichment.SectorPe.Value:F1}"
+                    : null;
 
                 if (ProsList.Count == 0 && result.Value.Enrichment.Pros.Count > 0)
                     ProsList = result.Value.Enrichment.Pros;

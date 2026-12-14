@@ -21,6 +21,7 @@ public sealed record TechnicalPreferences
     public bool ShowBollinger { get; init; }
     public bool ShowFibonacci { get; init; }
     public bool ShowLevels { get; init; } = true;
+    public bool Show52WHighLow { get; init; }
     public int LowerPanelIndex { get; init; }
 }
 
@@ -75,6 +76,7 @@ public sealed class TechnicalPreferencesService
         bool showBollinger,
         bool showFibonacci,
         bool showLevels,
+        bool show52WHighLow,
         int lowerPanelIndex)
     {
         lock (_gate)
@@ -88,6 +90,7 @@ public sealed class TechnicalPreferencesService
                 ShowBollinger = showBollinger,
                 ShowFibonacci = showFibonacci,
                 ShowLevels = showLevels,
+                Show52WHighLow = show52WHighLow,
                 LowerPanelIndex = lowerPanelIndex
             };
             SaveToDisk(Current);

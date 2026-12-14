@@ -312,7 +312,8 @@ public partial class ScreenerViewModel : ObservableObject
                 EnrichTopStocks: EnrichTopStocks,
                 TopNToEnrich: TopNToEnrich,
                 MaxStocks: MaxStocks,
-                BypassCache: bypassCache);
+                BypassCache: bypassCache,
+                Strategy: SelectedStrategy?.Type ?? Domain.Enums.StrategyType.Custom);
 
             var result = await _runScreenHandler.HandleAsync(query, progress, cancellationToken);
 

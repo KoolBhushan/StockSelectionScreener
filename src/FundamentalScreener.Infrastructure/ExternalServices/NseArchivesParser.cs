@@ -148,6 +148,41 @@ public static class NseArchivesParser
             Math.Round(referencePrice.Value * (1m + factor), 2));
     }
 
+    public static IReadOnlyList<(string Symbol, string Name)> ParseNifty50List(string csvContent)
+    {
+        var list = new List<(string Symbol, string Name)>();
+        if (string.IsNullOrWhiteSpace(csvContent))
+            return list;
+
+        using var reader = new StringReader(csvContent);
+        var headerLine = reader.ReadLine();
+        if (headerLine is null)
+            return list;
+
+        var headers = SplitCsvLine(headerLine);
+        var idxSymbol = FindCol(headers, "Symbol");
+        var idxName = FindCol(headers, "Company Name");
+        if (idxSymbol < 0)
+            return list;
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        while (reader.ReadLine() is { } line)
+        {
+            if (string.IsNullOrWhiteSpace(line))
+                continue;
+
+            var cols = SplitCsvLine(line);
+            var symbol = GetCol(cols, idxSymbol).ToUpperInvariant();
+            if (string.IsNullOrWhiteSpace(symbol) || !seen.Add(symbol))
+                continue;
+
+            var name = idxName >= 0 ? GetCol(cols, idxName) : symbol;
+            list.Add((symbol, string.IsNullOrWhiteSpace(name) ? symbol : name));
+        }
+
+        return list.AsReadOnly();
+    }
+
     private static List<string> SplitCsvLine(string line)
     {
         var result = new List<string>();

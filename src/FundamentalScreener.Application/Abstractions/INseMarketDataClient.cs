@@ -13,4 +13,6 @@ public interface INseMarketDataClient
     Task<NseStockEnrichment?> GetSnapshotAsync(string symbol, CancellationToken cancellationToken);
 
     Task<NseStockEnrichment?> GetEquityEnrichmentAsync(string symbol, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<(string Symbol, string Name)>> GetNifty50ConstituentsAsync(CancellationToken cancellationToken);
 }
