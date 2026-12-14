@@ -18,6 +18,12 @@ public sealed record ScreeningStrategy(
     public static IReadOnlyList<ScreeningStrategy> Presets { get; } =
     [
         new(
+            StrategyType.Nifty50,
+            Nifty50Constituents.WatchlistName,
+            "All 50 Nifty 50 benchmark constituents scored and ranked by fundamentals",
+            "Market Capitalization > 25000"),
+
+        new(
             StrategyType.Quality,
             "Quality Compounder",
             "High-quality businesses with durable competitive advantages and low debt",

@@ -93,6 +93,27 @@ public sealed class RunScreenHandlerTests
         Assert.Equal(TimeSpan.FromHours(6), cache.LastTtl);
     }
 
+    [Fact]
+    public async Task HandleAsync_Nifty50Strategy_FiltersToOfficialNifty50Symbols()
+    {
+        var infy = new StockAnalysis("INFY", "Infosys", "https://www.screener.in/company/INFY/", new FundamentalMetrics { MarketCapCr = 600000m, ReturnOnCapitalEmployedPct = 35m, PriceToEarnings = 25m });
+        var nonNifty = new StockAnalysis("CHENNPETRO", "CPCL", "https://www.screener.in/company/CHENNPETRO/", new FundamentalMetrics { MarketCapCr = 17000m, ReturnOnCapitalEmployedPct = 35m, PriceToEarnings = 4m });
+
+        var dataSource = new CountingScreenerDataSource([infy, nonNifty]);
+        var handler = new RunScreenHandler(dataSource, new FundamentalScoringService());
+
+        var result = await handler.HandleAsync(new RunScreenQuery(
+            "Market Capitalization > 25000",
+            null,
+            null,
+            Strategy: FundamentalScreener.Domain.Enums.StrategyType.Nifty50));
+
+        Assert.True(result.IsSuccess);
+        Assert.Single(result.Value!);
+        Assert.Equal("INFY", result.Value![0].Symbol);
+        Assert.Equal(50, FundamentalScreener.Domain.Entities.Nifty50Constituents.All.Count);
+    }
+
     private sealed class CountingScreenerDataSource(IReadOnlyList<StockAnalysis> stocks) : IScreenerDataSource
     {
         public int ScreenCalls { get; private set; }

@@ -86,6 +86,7 @@ public partial class TechnicalChartControl : UserControl
             ShowBbBox.IsChecked = prefs.ShowBollinger;
             ShowFibBox.IsChecked = prefs.ShowFibonacci;
             ShowLevelsBox.IsChecked = prefs.ShowLevels;
+            Show52WBox.IsChecked = prefs.Show52WHighLow;
             if (prefs.LowerPanelIndex >= 0 && prefs.LowerPanelIndex < LowerPanelSelector.Items.Count)
                 LowerPanelSelector.SelectedIndex = prefs.LowerPanelIndex;
         }
@@ -110,6 +111,7 @@ public partial class TechnicalChartControl : UserControl
             ShowBbBox.IsChecked == true,
             ShowFibBox.IsChecked == true,
             ShowLevelsBox.IsChecked == true,
+            Show52WBox.IsChecked == true,
             LowerPanelSelector.SelectedIndex);
     }
 
@@ -226,6 +228,27 @@ public partial class TechnicalChartControl : UserControl
                 t2.LinePattern = LinePattern.Dotted;
                 t2.LineWidth = 1.5f;
                 t2.LegendText = $"2R ₹{eval.Target2R.Value:N1}";
+            }
+        }
+
+        if (Show52WBox.IsChecked == true)
+        {
+            if (ind.High52Week.HasValue)
+            {
+                var hi = PricePlot.Plot.Add.HorizontalLine((double)ind.High52Week.Value);
+                hi.Color = Color.FromHex("#FBBF24");
+                hi.LinePattern = LinePattern.DenselyDashed;
+                hi.LineWidth = 1.4f;
+                hi.LegendText = $"52W High ₹{ind.High52Week.Value:N1}";
+            }
+
+            if (ind.Low52Week.HasValue)
+            {
+                var lo = PricePlot.Plot.Add.HorizontalLine((double)ind.Low52Week.Value);
+                lo.Color = Color.FromHex("#38BDF8");
+                lo.LinePattern = LinePattern.DenselyDashed;
+                lo.LineWidth = 1.4f;
+                lo.LegendText = $"52W Low ₹{ind.Low52Week.Value:N1}";
             }
         }
 

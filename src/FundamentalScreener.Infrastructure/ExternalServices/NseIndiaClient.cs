@@ -5,6 +5,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Text.Json;
 using FundamentalScreener.Application.Abstractions;
+using FundamentalScreener.Domain.Entities;
 using FundamentalScreener.Domain.ValueObjects;
 using Microsoft.Extensions.Logging;
 
@@ -18,6 +19,7 @@ public sealed class NseIndiaClient(HttpClient httpClient, ILogger<NseIndiaClient
 {
     private static readonly TimeSpan BhavdataCacheTtl = TimeSpan.FromHours(6);
     private static readonly TimeSpan SecListCacheTtl = TimeSpan.FromHours(12);
+    private static readonly TimeSpan Nifty50CacheTtl = TimeSpan.FromHours(24);
     private static readonly TimeSpan NewsCacheTtl = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan CookieTtl = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan RequestPacing = TimeSpan.FromMilliseconds(850);
@@ -36,6 +38,9 @@ public sealed class NseIndiaClient(HttpClient httpClient, ILogger<NseIndiaClient
 
     private Dictionary<string, NseSecBandRow>? _bandMap;
     private DateTimeOffset _bandLoadedUtc = DateTimeOffset.MinValue;
+
+    private IReadOnlyList<(string Symbol, string Name)>? _nifty50Cache;
+    private DateTimeOffset _nifty50LoadedUtc = DateTimeOffset.MinValue;
 
     private DateTimeOffset _lastCookieWarmupUtc = DateTimeOffset.MinValue;
     private DateTimeOffset _lastNewsRequestUtc = DateTimeOffset.MinValue;
@@ -65,6 +70,67 @@ public sealed class NseIndiaClient(HttpClient httpClient, ILogger<NseIndiaClient
         await Task.WhenAll(archivesTask, newsTask);
 
         return BuildEnrichment(sym, await newsTask);
+    }
+
+    public async Task<IReadOnlyList<(string Symbol, string Name)>> GetNifty50ConstituentsAsync(
+        CancellationToken cancellationToken)
+    {
+        if (_nifty50Cache is { Count: > 0 } && DateTimeOffset.UtcNow - _nifty50LoadedUtc < Nifty50CacheTtl)
+            return _nifty50Cache;
+
+        await _archivesGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (_nifty50Cache is { Count: > 0 } && DateTimeOffset.UtcNow - _nifty50LoadedUtc < Nifty50CacheTtl)
+                return _nifty50Cache;
+
+            Directory.CreateDirectory(_cacheDir);
+            var cacheFile = Path.Combine(_cacheDir, "ind_nifty50list.csv");
+            string? csv = null;
+
+            if (File.Exists(cacheFile) && DateTimeOffset.UtcNow - File.GetLastWriteTimeUtc(cacheFile) < Nifty50CacheTtl)
+            {
+                csv = await File.ReadAllTextAsync(cacheFile, cancellationToken);
+            }
+            else
+            {
+                try
+                {
+                    using var request = new HttpRequestMessage(
+                        HttpMethod.Get,
+                        "https://nsearchives.nseindia.com/content/indices/ind_nifty50list.csv");
+                    request.Headers.TryAddWithoutValidation("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+                    request.Headers.TryAddWithoutValidation("Accept", "text/csv,*/*");
+
+                    using var response = await httpClient.SendAsync(request, cancellationToken);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        csv = await response.Content.ReadAsStringAsync(cancellationToken);
+                        if (!string.IsNullOrWhiteSpace(csv))
+                            await File.WriteAllTextAsync(cacheFile, csv, cancellationToken);
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex, "Failed to fetch live Nifty 50 constituent CSV from NSE Archives; falling back to cached/static list.");
+                    if (File.Exists(cacheFile))
+                        csv = await File.ReadAllTextAsync(cacheFile, cancellationToken);
+                }
+            }
+
+            var parsed = csv is not null ? NseArchivesParser.ParseNifty50List(csv) : [];
+            _nifty50Cache = parsed.Count > 0 ? parsed : Nifty50Constituents.All;
+            _nifty50LoadedUtc = DateTimeOffset.UtcNow;
+            return _nifty50Cache;
+        }
+        finally
+        {
+            _archivesGate.Release();
+        }
     }
 
     private NseStockEnrichment? BuildEnrichment(string sym, IReadOnlyList<NseAnnouncementItem> news)

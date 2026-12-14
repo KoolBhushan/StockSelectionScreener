@@ -36,6 +36,15 @@ public sealed class GetCompanyOverviewHandler(
                 new Error("Company.NotFound", $"Could not load company profile for '{query.Symbol}'."));
         }
 
+        if (!data.SectorPe.HasValue)
+        {
+            var sectorPe = await dataSource.GetSectorPeAsync(symbol, cancellationToken);
+            if (sectorPe.HasValue)
+            {
+                data = data with { SectorPe = sectorPe };
+            }
+        }
+
         StockResultDto? scoredDto = null;
         if (data.Metrics is { } m)
         {

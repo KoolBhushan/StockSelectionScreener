@@ -8,6 +8,7 @@ namespace FundamentalScreener.Domain.Enums;
 /// </summary>
 public enum StrategyType
 {
+    Nifty50,
     Quality,
     Growth,
     Value,

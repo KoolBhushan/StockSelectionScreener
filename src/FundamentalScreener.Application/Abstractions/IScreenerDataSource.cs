@@ -15,7 +15,8 @@ public sealed record CompanyEnrichmentData(
     IReadOnlyList<string> Cons,
     string? About = null,
     string? Sector = null,
-    FundamentalMetrics? Metrics = null);
+    FundamentalMetrics? Metrics = null,
+    decimal? SectorPe = null);
 
 /// <summary>
 /// Port for fetching fundamental stock screening data from an external provider.
@@ -35,4 +36,7 @@ public interface IScreenerDataSource
     Task<CompanyEnrichmentData?> GetCompanyEnrichmentAsync(
         string symbol,
         CancellationToken cancellationToken);
+
+    Task<decimal?> GetSectorPeAsync(string symbol, CancellationToken cancellationToken) =>
+        Task.FromResult<decimal?>(null);
 }

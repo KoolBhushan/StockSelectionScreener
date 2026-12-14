@@ -5,7 +5,8 @@
       xmlns:controls="clr-namespace:FundamentalScreener.Presentation.Views.Controls"
       Title="Technical Analysis"
       ScrollViewer.VerticalScrollBarVisibility="Disabled">
-    <Grid Margin="20,12,20,20">
+    <Grid Margin="20,12,20,20"
+          MaxHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -478,7 +479,8 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="95" />
+                                <ColumnDefinition Width="185" />
                                 <ColumnDefinition Width="2*" />
                             </Grid.ColumnDefinitions>
 
@@ -493,6 +495,15 @@
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
+                                <ui:TextBlock Text="52W High / Low" Foreground="#94A3B8" FontTypography="Caption" />
+                                <ui:TextBlock FontTypography="BodyStrong" Foreground="#F8FAFC">
+                                    <Run Text="{Binding SelectedStock.Indicators.High52Week, StringFormat='₹{0:N0}', TargetNullValue=NA}" />
+                                    <Run Text=" / " />
+                                    <Run Text="{Binding SelectedStock.Indicators.Low52Week, StringFormat='₹{0:N0}', TargetNullValue=NA}" />
+                                </ui:TextBlock>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="3">
                                 <ui:TextBlock Text="Best Signal &amp; NSE Swing Confirmation" Foreground="#94A3B8" FontTypography="Caption" />
                                 <ui:TextBlock Text="{Binding SelectedStock.BestSignalSummary, TargetNullValue=NA}" FontTypography="BodyStrong" Foreground="#F8FAFC" TextWrapping="Wrap" />
                                 <ui:TextBlock Text="{Binding NseSwingConfirmation}"

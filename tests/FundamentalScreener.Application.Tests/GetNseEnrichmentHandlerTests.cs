@@ -94,5 +94,8 @@ public sealed class GetNseEnrichmentHandlerTests
             LastRequestedSymbol = symbol;
             return Task.FromResult(response);
         }
+
+        public Task<IReadOnlyList<(string Symbol, string Name)>> GetNifty50ConstituentsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(Domain.Entities.Nifty50Constituents.All);
     }
 }
